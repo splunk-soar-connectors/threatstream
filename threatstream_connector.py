@@ -40,7 +40,6 @@ from phantom.vault import Vault
 # Local imports
 from threatstream_consts import *
 
-
 # These are the fields outputted in the widget
 # Check to see if all of these are in the json
 # Note that all of these should be in the "admin" field
@@ -2686,7 +2685,7 @@ class ThreatstreamConnector(BaseConnector):
             # self.send_progress("Processing containers and artifacts creation for the incident ID: {0}".format(incident.get("id")))
             # Handle the ingest_only_published_incidents scenario
             if config.get("ingest_only_published_incidents", False):
-                if "published" != incident.get("publication_status"):
+                if incident.get("publication_status") != "published":
                     self.debug_print(
                         "Skipping incident ID: {} because ingest_only_published_incidents configuration parameter is marked true".format(
                             incident.get("id")
