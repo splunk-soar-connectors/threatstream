@@ -73,7 +73,13 @@ ENDPOINT_INVESTIGATION = "/v1/investigation/"
 ENDPOINT_SINGLE_INVESTIGATION = "/v1/investigation/{}/"
 
 # Value lists
-THREATSTREAM_PUBLICATION_STATUS = ["new", "published", "reviewed", "pending_review", "review_requested"]
+THREATSTREAM_PUBLICATION_STATUS = [
+    "new",
+    "published",
+    "reviewed",
+    "pending_review",
+    "review_requested",
+]
 THREATSTREAM_CLASSIFICATION = ["public", "private"]
 THREATSTREAM_SEVERITY = ["low", "medium", "high", "very-high"]
 THREATSTREAM_TLP = ["white", "green", "amber", "red"]
@@ -89,28 +95,32 @@ THREATSTREAM_ERR_FETCH_REPLY = "Unable to fetch the whois response. Error from t
 THREATSTREAM_ERR_PARSE_REPLY = "Unable to parse whois response. Error from the server: {error}"
 THREATSTREAM_SUCCESS_WHOIS_MESSAGE = "Successfully retrieved whois info"
 THREATSTREAM_ERR_INVALID_PARAM = "Please provide a non-zero positive integer in the {param}"
-THREATSTREAM_ERR_NEGATIVE_INT_PARAM = "Please provide a valid non-negative integer value in the {param}"
-THREATSTREAM_ERR_API_INVALID_VALUE = "Please provide valid values in entity_type and associated_entity_type parameters"
-THREATSTREAM_ERR_INVALID_INTELLIGENCE = "None of the intelligence got associated, please provide valid intelligence"
-THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE = (
-    "Error occurred while associating local IDs: {}. Please provide valid local IDs in 'local intelligence' parameter"
+THREATSTREAM_ERR_NEGATIVE_INT_PARAM = (
+    "Please provide a valid non-negative integer value in the {param}"
 )
-THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE = (
-    "Error occurred while associating remote IDs: {}. Please provide valid remote IDs in 'cloud intelligence' parameter"
+THREATSTREAM_ERR_API_INVALID_VALUE = (
+    "Please provide valid values in entity_type and associated_entity_type parameters"
 )
+THREATSTREAM_ERR_INVALID_INTELLIGENCE = (
+    "None of the intelligence got associated, please provide valid intelligence"
+)
+THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE = "Error occurred while associating local IDs: {}. Please provide valid local IDs in 'local intelligence' parameter"
+THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE = "Error occurred while associating remote IDs: {}. Please provide valid remote IDs in 'cloud intelligence' parameter"
 THREATSTREAM_SUCCESS_THREATBULLETIN_MESSAGE = "Successfully created threat bulletin with id: {}"
 THREATSTREAM_SUCCESS_INCIDENT_MESSAGE = "Successfully created incident with id: {}"
 THREATSTREAM_SUCCESS_THREATMODEL_MESSAGE = "Successfully created {} with id: {}"
 
 THREATSTREAM_ERR_INVALID_JSON_WITH_PARAM = "Error building fields dictionary: {0}. Please ensure that provided input is in valid JSON format"
 THREATSTREAM_ERR_INVALID_JSON = "Error building fields dictionary. Please ensure that provided input is in valid JSON dictionary format"
-THREATSTREAM_ERR_INVALID_FIELD_PARAM_VALUE = "Please enter the value of the key, {0}, in 'fields' parameter in form of a list"
-THREATSTREAM_ERR_INVALID_KEYWORDS_PARAM = "Please enter the value of keywords parameter in form of list"
+THREATSTREAM_ERR_INVALID_FIELD_PARAM_VALUE = (
+    "Please enter the value of the key, {0}, in 'fields' parameter in form of a list"
+)
+THREATSTREAM_ERR_INVALID_KEYWORDS_PARAM = (
+    "Please enter the value of keywords parameter in form of list"
+)
 THREATSTREAM_ERR_RULE_ID_NOT_FOUND = "Error while fetching the rule ID of the created rule"
 THREATSTREAM_ERR_MISSING_LOCAL_REMOTE_ID = "Please provide either local_ids or remote_ids param"
-THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_THREAT_MODEL = (
-    "Please provide at least one parameter, either 'intelligence', 'attachment', 'comment' or 'fields' to update the provided {}"
-)
+THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_THREAT_MODEL = "Please provide at least one parameter, either 'intelligence', 'attachment', 'comment' or 'fields' to update the provided {}"
 THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_OBSERVABLE = (
     "Please provide at least one parameter, either 'indicator_type', "
     "'confidence', 'tlp', 'severity', 'status', 'expiration_date' or 'fields' to update the provided observable"
@@ -118,8 +128,12 @@ THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_OBSERVABLE = (
 
 WHOIS_NO_DATA = "No Whois Data Available"
 THREATSTREAM_INVALID_TIMEOUT = "Please provide non-zero positive integer in timeout_minutes"
-THREATSTREAM_INVALID_CONFIDENCE = "Please provide positive integer in range of 0-100 in confidence parameter"
-THREATSTREAM_ERR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+THREATSTREAM_INVALID_CONFIDENCE = (
+    "Please provide positive integer in range of 0-100 in confidence parameter"
+)
+THREATSTREAM_ERR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 THREATSTREAM_EMPTY_RESPONSE = "Status code: {}. Empty response and no information in the header"
 
 # Numeric parameters key

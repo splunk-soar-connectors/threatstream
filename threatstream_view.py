@@ -71,9 +71,15 @@ def _get_ctx_result(result, provides):
                     process_list.append(process_temp)
 
             data_final["processes"] = process_list
-            data_final["behavior_files"] = item.get("results", {}).get("behavior", {}).get("summary", {}).get("files")
-            data_final["behavior_keys"] = item.get("results", {}).get("behavior", {}).get("summary", {}).get("keys")
-            data_final["behavior_mutexes"] = item.get("results", {}).get("behavior", {}).get("summary", {}).get("mutexes")
+            data_final["behavior_files"] = (
+                item.get("results", {}).get("behavior", {}).get("summary", {}).get("files")
+            )
+            data_final["behavior_keys"] = (
+                item.get("results", {}).get("behavior", {}).get("summary", {}).get("keys")
+            )
+            data_final["behavior_mutexes"] = (
+                item.get("results", {}).get("behavior", {}).get("summary", {}).get("mutexes")
+            )
 
             processed_data.append(data_final)
 

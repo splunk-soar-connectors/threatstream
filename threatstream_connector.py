@@ -159,7 +159,9 @@ class ThreatstreamConnector(BaseConnector):
         self._is_cloud_instance = config.get("is_cloud_instance", False)
         self._first_run_limit = config.get("first_run_containers")
 
-        ret_val, self._first_run_limit = self._validate_integer(self, self._first_run_limit, THREATSTREAM_FIRST_RUN_CONTAINER)
+        ret_val, self._first_run_limit = self._validate_integer(
+            self, self._first_run_limit, THREATSTREAM_FIRST_RUN_CONTAINER
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
         self.set_validator("ipv6", self._is_ip)
@@ -174,16 +176,24 @@ class ThreatstreamConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_INVALID_INT.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, THREATSTREAM_INVALID_INT.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_INVALID_INT.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATSTREAM_INVALID_INT.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_NEGATIVE_INT_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATSTREAM_ERR_NEGATIVE_INT_PARAM.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_PARAM.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -194,19 +204,41 @@ class ThreatstreamConnector(BaseConnector):
         if status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
         elif status_code == 204 and action == self.ACTION_ID_DELETE_INCIDENT:
-            return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted incident"), {})
+            return RetVal(
+                action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted incident"), {}
+            )
         elif status_code == 204 and action == self.ACTION_DELETE_INVESTIGATION:
-            return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted investigation"), {})
+            return RetVal(
+                action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted investigation"),
+                {},
+            )
         elif status_code == 204 and action == self.ACTION_DELETE_RULE:
-            return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted rule"), {})
+            return RetVal(
+                action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted rule"), {}
+            )
         elif status_code == 204 and action == self.ACTION_DELETE_THREAT_BULLETIN:
-            return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted threat bulletin"), {})
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_SUCCESS, "Successfully deleted threat bulletin"
+                ),
+                {},
+            )
         elif status_code == 204 and action == self.ACTION_DELETE_VULNERABILITY:
-            return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted vulnerability"), {})
+            return RetVal(
+                action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted vulnerability"),
+                {},
+            )
         elif status_code == 204 and action == self.ACTION_DELETE_ACTOR:
-            return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted actor"), {})
+            return RetVal(
+                action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted actor"), {}
+            )
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, THREATSTREAM_EMPTY_RESPONSE.format(status_code)), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, THREATSTREAM_EMPTY_RESPONSE.format(status_code)
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -274,7 +306,9 @@ class ThreatstreamConnector(BaseConnector):
                 return RetVal(phantom.APP_SUCCESS, resp_json)
 
         if not r.text:
-            message = f"Status Code: {r.status_code}. Empty response and no information in the header."
+            message = (
+                f"Status Code: {r.status_code}. Empty response and no information in the header."
+            )
         else:
             # You should process the error returned in the json
             message = "Error from server. Status Code: {} Data from server: {}".format(
@@ -326,14 +360,26 @@ class ThreatstreamConnector(BaseConnector):
 
         return headers
 
-    def _make_rest_call(self, action_result, endpoint, payload=None, headers=None, data=None, method="get", files=None, use_json=True):
+    def _make_rest_call(
+        self,
+        action_result,
+        endpoint,
+        payload=None,
+        headers=None,
+        data=None,
+        method="get",
+        files=None,
+        use_json=True,
+    ):
         resp_json = None
         config = self.get_config()
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}{endpoint}"
@@ -343,7 +389,15 @@ class ThreatstreamConnector(BaseConnector):
 
         if use_json:
             try:
-                r = request_func(url, json=data, headers=headers, params=payload, verify=self._verify, files=files, timeout=DEFAULT_TIMEOUT)
+                r = request_func(
+                    url,
+                    json=data,
+                    headers=headers,
+                    params=payload,
+                    verify=self._verify,
+                    files=files,
+                    timeout=DEFAULT_TIMEOUT,
+                )
             except requests.exceptions.InvalidSchema as e:
                 self._get_error_message_from_exception(e)
                 err_msg = f"Error connecting to server. No connection adapters were found for {url}"
@@ -359,12 +413,24 @@ class ThreatstreamConnector(BaseConnector):
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 return RetVal(
-                    action_result.set_status(phantom.APP_ERROR, f"Error making rest call to server. Details: {error_message}"), resp_json
+                    action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"Error making rest call to server. Details: {error_message}",
+                    ),
+                    resp_json,
                 )
 
         else:
             try:
-                r = request_func(url, data=data, headers=headers, params=payload, verify=self._verify, files=files, timeout=DEFAULT_TIMEOUT)
+                r = request_func(
+                    url,
+                    data=data,
+                    headers=headers,
+                    params=payload,
+                    verify=self._verify,
+                    files=files,
+                    timeout=DEFAULT_TIMEOUT,
+                )
             except requests.exceptions.InvalidSchema as e:
                 self._get_error_message_from_exception(e)
                 err_msg = f"Error connecting to server. No connection adapters were found for {url}"
@@ -380,7 +446,11 @@ class ThreatstreamConnector(BaseConnector):
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 return RetVal(
-                    action_result.set_status(phantom.APP_ERROR, f"Error making rest call to server. Details: {error_message}"), resp_json
+                    action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"Error making rest call to server. Details: {error_message}",
+                    ),
+                    resp_json,
                 )
 
         ret_val, response = self._process_response(r, action_result)
@@ -388,7 +458,9 @@ class ThreatstreamConnector(BaseConnector):
         current_message = action_result.get_message()
 
         if current_message:
-            current_message = current_message.replace(config[THREATSTREAM_JSON_API_KEY], "<api_key_value_provided_in_config_params>")
+            current_message = current_message.replace(
+                config[THREATSTREAM_JSON_API_KEY], "<api_key_value_provided_in_config_params>"
+            )
 
         if phantom.is_fail(ret_val):
             return RetVal(action_result.set_status(phantom.APP_ERROR, current_message), response)
@@ -423,7 +495,9 @@ class ThreatstreamConnector(BaseConnector):
 
         return payload
 
-    def _intel_details(self, action_result, q=None, value=None, exact_value=None, limit=None, extend_source=False):
+    def _intel_details(
+        self, action_result, q=None, value=None, exact_value=None, limit=None, extend_source=False
+    ):
         """Use the intelligence endpoint to get general details"""
 
         payload = self._generate_payload(
@@ -434,13 +508,17 @@ class ThreatstreamConnector(BaseConnector):
             limit=limit,
         )
 
-        intel_details = self._paginator(ENDPOINT_INTELLIGENCE, action_result, payload=payload, limit=limit)
+        intel_details = self._paginator(
+            ENDPOINT_INTELLIGENCE, action_result, payload=payload, limit=limit
+        )
 
         if intel_details is None:
             return action_result.get_status()
 
         if exact_value is not None:
-            intel_details = [detail for detail in intel_details if detail.get("value") == exact_value]
+            intel_details = [
+                detail for detail in intel_details if detail.get("value") == exact_value
+            ]
 
         for detail in intel_details:
             action_result.add_data(detail)
@@ -491,7 +569,9 @@ class ThreatstreamConnector(BaseConnector):
         ret_val, resp_json = self._make_rest_call(action_result, ext_ref, payload)
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "Error retrieving external references")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error retrieving external references"
+            )
 
         if action_result.get_data():
             action_result.get_data()[0].update({"external_references": resp_json})
@@ -526,7 +606,10 @@ class ThreatstreamConnector(BaseConnector):
                 whois_response = pythonwhois_alt.parse.parse_raw_whois([resp_json["data"]], True)
             except Exception as e:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_ERR_FETCH_REPLY.format(error=self._get_error_message_from_exception(e))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_ERR_FETCH_REPLY.format(
+                        error=self._get_error_message_from_exception(e)
+                    ),
                 )
 
         try:
@@ -538,7 +621,10 @@ class ThreatstreamConnector(BaseConnector):
             final_response.update(whois_response)
         except Exception as e:
             return action_result.set_status(
-                phantom.APP_ERROR, THREATSTREAM_ERR_PARSE_REPLY.format(error=self._get_error_message_from_exception(e))
+                phantom.APP_ERROR,
+                THREATSTREAM_ERR_PARSE_REPLY.format(
+                    error=self._get_error_message_from_exception(e)
+                ),
             )
 
         try:
@@ -554,7 +640,10 @@ class ThreatstreamConnector(BaseConnector):
                     action_result.add_data(final_response)
                     return action_result.set_status(
                         phantom.APP_SUCCESS,
-                        "{}. {}".format(THREATSTREAM_SUCCESS_WHOIS_MESSAGE, "Unable to fetch additional info for the given IP"),
+                        "{}. {}".format(
+                            THREATSTREAM_SUCCESS_WHOIS_MESSAGE,
+                            "Unable to fetch additional info for the given IP",
+                        ),
                     )
         except Exception as e:
             final_response["addtional_info"] = None
@@ -588,9 +677,13 @@ class ThreatstreamConnector(BaseConnector):
         self.debug_print(f"Retrieving ip domain with {param}")
 
         if search_exact_value:
-            ret_val = self._intel_details(action_result, exact_value=value, limit=limit, extend_source=extend_source)
+            ret_val = self._intel_details(
+                action_result, exact_value=value, limit=limit, extend_source=extend_source
+            )
         else:
-            ret_val = self._intel_details(action_result, value=value, limit=limit, extend_source=extend_source)
+            ret_val = self._intel_details(
+                action_result, value=value, limit=limit, extend_source=extend_source
+            )
 
         if not ret_val:
             return action_result.get_status()
@@ -615,13 +708,25 @@ class ThreatstreamConnector(BaseConnector):
 
         return phantom.APP_SUCCESS
 
-    def _retrieve_email_md5(self, value, ioc_type, action_result, limit=None, extend_source=False, search_exact_value=False):
+    def _retrieve_email_md5(
+        self,
+        value,
+        ioc_type,
+        action_result,
+        limit=None,
+        extend_source=False,
+        search_exact_value=False,
+    ):
         """Retrieve all the information needed for email or md5 hashes"""
 
         if search_exact_value:
-            ret_val = self._intel_details(action_result, exact_value=value, limit=limit, extend_source=extend_source)
+            ret_val = self._intel_details(
+                action_result, exact_value=value, limit=limit, extend_source=extend_source
+            )
         else:
-            ret_val = self._intel_details(action_result, value=value, limit=limit, extend_source=extend_source)
+            ret_val = self._intel_details(
+                action_result, value=value, limit=limit, extend_source=extend_source
+            )
         if not ret_val:
             return action_result.get_status()
 
@@ -663,7 +768,9 @@ class ThreatstreamConnector(BaseConnector):
         value = param[THREATSTREAM_JSON_HASH]
         extend_source = param.get("extend_source", False)
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -678,10 +785,14 @@ class ThreatstreamConnector(BaseConnector):
         elif phantom.is_sha512(value):
             ioc_type = "sha512"
 
-        ret_val = self._retrieve_email_md5(value, ioc_type, action_result, limit=limit, extend_source=extend_source)
+        ret_val = self._retrieve_email_md5(
+            value, ioc_type, action_result, limit=limit, extend_source=extend_source
+        )
         if not ret_val:
             return action_result.get_status()
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information on File")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information on File"
+        )
 
     def _domain_reputation(self, param):
         self._save_action_handler_progress()
@@ -689,7 +800,9 @@ class ThreatstreamConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         value = param[THREATSTREAM_JSON_DOMAIN]
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -701,7 +814,9 @@ class ThreatstreamConnector(BaseConnector):
         ret_val = self._retrieve_ip_domain(value, ioc_type, action_result, param, limit=limit)
         if not ret_val:
             return action_result.get_status()
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information on Domain")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information on Domain"
+        )
 
     def _ip_reputation(self, param):
         self._save_action_handler_progress()
@@ -710,14 +825,18 @@ class ThreatstreamConnector(BaseConnector):
         value = param[THREATSTREAM_JSON_IP]
         ioc_type = "ip"
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         ret_val = self._retrieve_ip_domain(value, ioc_type, action_result, param, limit=limit)
         if not ret_val:
             return action_result.get_status()
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information on IP")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information on IP"
+        )
 
     def _url_reputation(self, param):
         self._save_action_handler_progress()
@@ -729,18 +848,26 @@ class ThreatstreamConnector(BaseConnector):
         if search_exact_value:
             extend_source = False
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if search_exact_value:
-            ret_val = self._intel_details(action_result, exact_value=value, limit=limit, extend_source=extend_source)
+            ret_val = self._intel_details(
+                action_result, exact_value=value, limit=limit, extend_source=extend_source
+            )
         else:
-            ret_val = self._intel_details(action_result, value=value, limit=limit, extend_source=extend_source)
+            ret_val = self._intel_details(
+                action_result, value=value, limit=limit, extend_source=extend_source
+            )
         if not ret_val:
             return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information on URL")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information on URL"
+        )
 
     def _email_reputation(self, param):
         self._save_action_handler_progress()
@@ -755,18 +882,27 @@ class ThreatstreamConnector(BaseConnector):
 
         ioc_type = "email"
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         ret_val = self._retrieve_email_md5(
-            value, ioc_type, action_result, limit=limit, extend_source=extend_source, search_exact_value=search_exact_value
+            value,
+            ioc_type,
+            action_result,
+            limit=limit,
+            extend_source=extend_source,
+            search_exact_value=search_exact_value,
         )
 
         if not ret_val:
             return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information on Email")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information on Email"
+        )
 
     def _whois_domain(self, param):
         self._save_action_handler_progress()
@@ -797,7 +933,9 @@ class ThreatstreamConnector(BaseConnector):
             payload = self._generate_payload(limit=DEFAULT_MAX_RESULTS)
 
         payload["offset"] = offset
-        max_pages = (limit + DEFAULT_MAX_RESULTS - 1) // DEFAULT_MAX_RESULTS if limit else DEFAULT_MAX_PAGES
+        max_pages = (
+            (limit + DEFAULT_MAX_RESULTS - 1) // DEFAULT_MAX_RESULTS if limit else DEFAULT_MAX_PAGES
+        )
         pages_fetched = 0
 
         while True:
@@ -831,14 +969,18 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         payload = self._generate_payload()
         payload["order_by"] = "-created_ts"
 
-        observable = self._paginator(ENDPOINT_INTELLIGENCE, action_result, limit=limit, payload=payload)
+        observable = self._paginator(
+            ENDPOINT_INTELLIGENCE, action_result, limit=limit, payload=payload
+        )
 
         if observable is None:
             return action_result.get_status()
@@ -855,12 +997,16 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         payload = self._generate_payload(order_by="-created_ts")
-        vulnerability = self._paginator(ENDPOINT_VULNERABILITY, action_result, payload=payload, limit=limit)
+        vulnerability = self._paginator(
+            ENDPOINT_VULNERABILITY, action_result, payload=payload, limit=limit
+        )
 
         if vulnerability is None:
             return action_result.get_status()
@@ -877,7 +1023,9 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -885,9 +1033,13 @@ class ThreatstreamConnector(BaseConnector):
 
         if param.get("intel_value", None):
             payload["value"] = param.get("intel_value")
-            incidents = self._paginator(ENDPOINT_INCIDENT_WITH_VALUE, action_result, payload=payload, limit=limit)
+            incidents = self._paginator(
+                ENDPOINT_INCIDENT_WITH_VALUE, action_result, payload=payload, limit=limit
+            )
         else:
-            incidents = self._paginator(ENDPOINT_INCIDENT, action_result, payload=payload, limit=limit)
+            incidents = self._paginator(
+                ENDPOINT_INCIDENT, action_result, payload=payload, limit=limit
+            )
 
         if incidents is None:
             return action_result.get_status()
@@ -909,22 +1061,30 @@ class ThreatstreamConnector(BaseConnector):
         if not payload:
             payload = self._generate_payload()
         if param and param.get("incident_id"):
-            ret_val, incident_id = self._validate_integer(action_result, param["incident_id"], THREATSTREAM_INCIDENT_ID)
+            ret_val, incident_id = self._validate_integer(
+                action_result, param["incident_id"], THREATSTREAM_INCIDENT_ID
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload)
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload
+                )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
@@ -990,7 +1150,9 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, intelligence_id = self._validate_integer(action_result, param["intelligence_id"], THREATSTREAM_INTELLIGENCE_ID)
+        ret_val, intelligence_id = self._validate_integer(
+            action_result, param["intelligence_id"], THREATSTREAM_INTELLIGENCE_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1002,7 +1164,9 @@ class ThreatstreamConnector(BaseConnector):
             return action_result.get_status()
 
         if not resp_json.get("objects"):
-            return action_result.set_status(phantom.APP_ERROR, "Please enter a valid 'intelligence id' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please enter a valid 'intelligence id' parameter"
+            )
 
         action_result.add_data(resp_json.get("objects")[0])
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved observable")
@@ -1011,7 +1175,9 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, vulnerability_id = self._validate_integer(action_result, param["vulnerability_id"], THREATSTREAM_VULNERABILITY_ID)
+        ret_val, vulnerability_id = self._validate_integer(
+            action_result, param["vulnerability_id"], THREATSTREAM_VULNERABILITY_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1019,13 +1185,25 @@ class ThreatstreamConnector(BaseConnector):
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+                payload,
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+                payload,
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), payload)
+                ret_val, resp_json = self._make_rest_call(
+                    action_result,
+                    ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+                    payload,
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1037,7 +1215,9 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, incident_id = self._validate_integer(action_result, param["incident_id"], THREATSTREAM_INCIDENT_ID)
+        ret_val, incident_id = self._validate_integer(
+            action_result, param["incident_id"], THREATSTREAM_INCIDENT_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1046,17 +1226,26 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload, method="delete"
+                action_result,
+                ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id),
+                payload,
+                method="delete",
             )
         else:
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload, method="delete"
+                action_result,
+                ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id),
+                payload,
+                method="delete",
             )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload, method="delete"
+                    action_result,
+                    ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id),
+                    payload,
+                    method="delete",
                 )
 
         if phantom.is_fail(ret_val):
@@ -1088,7 +1277,9 @@ class ThreatstreamConnector(BaseConnector):
             if cloud_intelligence:
                 data.update({"intelligence": cloud_intelligence})
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_INCIDENT, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_INCIDENT, payload, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -1098,21 +1289,30 @@ class ThreatstreamConnector(BaseConnector):
 
         elif create_on_cloud:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_INCIDENT, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_INCIDENT, payload, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
             incident_id = resp_json.get("id")
             if not incident_id:
-                return action_result.set_status(phantom.APP_ERROR, "Error while fetching the incident ID of the created incident on the cloud")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Error while fetching the incident ID of the created incident on the cloud",
+                )
 
             output_message = THREATSTREAM_SUCCESS_INCIDENT_MESSAGE.format(incident_id)
 
             if cloud_intelligence:
                 intel_data = {"ids": cloud_intelligence}
                 ret_val, response = self._make_rest_call(
-                    action_result, ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id), payload, data=intel_data, method="post"
+                    action_result,
+                    ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id),
+                    payload,
+                    data=intel_data,
+                    method="post",
                 )
 
                 if phantom.is_fail(ret_val):
@@ -1128,7 +1328,11 @@ class ThreatstreamConnector(BaseConnector):
                 del payload["remote_api"]
                 intel_data = {"local_ids": local_intelligence}
                 ret_val, response = self._make_rest_call(
-                    action_result, ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id), payload, data=intel_data, method="post"
+                    action_result,
+                    ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id),
+                    payload,
+                    data=intel_data,
+                    method="post",
                 )
 
                 if phantom.is_fail(ret_val):
@@ -1141,7 +1345,9 @@ class ThreatstreamConnector(BaseConnector):
                     intelligence.extend(response.get("local_ids"))
 
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_INCIDENT, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_INCIDENT, payload, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -1149,7 +1355,10 @@ class ThreatstreamConnector(BaseConnector):
             incident_id = resp_json.get("id")
 
             if not incident_id:
-                return action_result.set_status(phantom.APP_ERROR, "Error while fetching the incident ID of the created incident on the on-prem")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Error while fetching the incident ID of the created incident on the on-prem",
+                )
 
             output_message = THREATSTREAM_SUCCESS_INCIDENT_MESSAGE.format(incident_id)
 
@@ -1162,7 +1371,11 @@ class ThreatstreamConnector(BaseConnector):
 
             if intel_data:
                 ret_val, response = self._make_rest_call(
-                    action_result, ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id), payload, data=intel_data, method="post"
+                    action_result,
+                    ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id),
+                    payload,
+                    data=intel_data,
+                    method="post",
                 )
 
                 if phantom.is_fail(ret_val):
@@ -1187,7 +1400,9 @@ class ThreatstreamConnector(BaseConnector):
 
             resp_json["intelligence"] = intel_list
 
-            message = "Incident created successfully. Associated intelligence : {}".format(", ".join(msg_intel))
+            message = "Incident created successfully. Associated intelligence : {}".format(
+                ", ".join(msg_intel)
+            )
 
         elif local_intelligence or cloud_intelligence:
             message = "Incident created successfully. None of the intelligence got associated, please provide valid intelligence"
@@ -1208,13 +1423,18 @@ class ThreatstreamConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         message = None
-        ret_val, incident_id = self._validate_integer(action_result, param["incident_id"], THREATSTREAM_INCIDENT_ID)
+        ret_val, incident_id = self._validate_integer(
+            action_result, param["incident_id"], THREATSTREAM_INCIDENT_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if not (param.get("local_intelligence") or param.get("cloud_intelligence")) and not param.get("fields"):
+        if not (
+            param.get("local_intelligence") or param.get("cloud_intelligence")
+        ) and not param.get("fields"):
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide at least one parameter, either 'intelligence' or 'fields' to update the provided incident"
+                phantom.APP_ERROR,
+                "Please provide at least one parameter, either 'intelligence' or 'fields' to update the provided incident",
             )
 
         data = {}
@@ -1236,7 +1456,11 @@ class ThreatstreamConnector(BaseConnector):
                 data.update({"intelligence": cloud_intelligence})
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id),
+                payload,
+                data=data,
+                method="patch",
             )
         else:
             if local_intelligence or cloud_intelligence:
@@ -1248,7 +1472,11 @@ class ThreatstreamConnector(BaseConnector):
                     intel_data["remote_ids"] = cloud_intelligence
 
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id), payload, data=intel_data, method="post"
+                    action_result,
+                    ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id),
+                    payload,
+                    data=intel_data,
+                    method="post",
                 )
 
                 if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
@@ -1257,17 +1485,27 @@ class ThreatstreamConnector(BaseConnector):
                         intel_data["local_ids"] = local_intelligence
 
                         ret_val, resp_json = self._make_rest_call(
-                            action_result, ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id), payload, data=intel_data, method="post"
+                            action_result,
+                            ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id),
+                            payload,
+                            data=intel_data,
+                            method="post",
                         )
 
                         if phantom.is_fail(ret_val):
                             is_error = True
                             if output_message:
-                                local_id_error = THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence))
+                                local_id_error = THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                    ", ".join(local_intelligence)
+                                )
                                 output_message = f"{output_message}. {local_id_error}. Details: {action_result.get_message()}"
                             else:
-                                local_id_error = THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence))
-                                output_message = f"{local_id_error}. Details: {action_result.get_message()}"
+                                local_id_error = THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                    ", ".join(local_intelligence)
+                                )
+                                output_message = (
+                                    f"{local_id_error}. Details: {action_result.get_message()}"
+                                )
                         del intel_data["local_ids"]
                         if resp_json and resp_json.get("local_ids"):
                             intel_ids_list.extend(resp_json.get("local_ids"))
@@ -1276,7 +1514,11 @@ class ThreatstreamConnector(BaseConnector):
                         intel_data["ids"] = cloud_intelligence
                         payload["remote_api"] = "true"
                         ret_val, resp_json = self._make_rest_call(
-                            action_result, ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id), payload, data=intel_data, method="post"
+                            action_result,
+                            ENDPOINT_ASSOCIATE_INTELLIGENCE.format(incident=incident_id),
+                            payload,
+                            data=intel_data,
+                            method="post",
                         )
 
                         if phantom.is_fail(ret_val):
@@ -1284,12 +1526,16 @@ class ThreatstreamConnector(BaseConnector):
                             if output_message:
                                 output_message = "{}. {}. Details: {}".format(
                                     output_message,
-                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
                             else:
                                 output_message = "{}. Details: {}".format(
-                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
 
@@ -1298,7 +1544,9 @@ class ThreatstreamConnector(BaseConnector):
                     if output_message:
                         output_message = f"{output_message}. Error while updating the incident. Details: {action_result.get_message()}"
                     else:
-                        output_message = "{}. Details: {}".format("Error while updating the incident", action_result.get_message())
+                        output_message = "{}. Details: {}".format(
+                            "Error while updating the incident", action_result.get_message()
+                        )
 
                 if resp_json and resp_json.get("ids"):
                     intel_ids_list.extend(resp_json.get("ids"))
@@ -1324,13 +1572,21 @@ class ThreatstreamConnector(BaseConnector):
 
             # Update the incident in all cases with data or with empty data to get the latest intelligence values associated with it
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id),
+                payload,
+                data=data,
+                method="patch",
             )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id), payload, data=data, method="patch"
+                    action_result,
+                    ENDPOINT_SINGLE_INCIDENT.format(inc_id=incident_id),
+                    payload,
+                    data=data,
+                    method="patch",
                 )
 
         if phantom.is_fail(ret_val):
@@ -1353,7 +1609,9 @@ class ThreatstreamConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, output_message)
 
         if message:
-            return action_result.set_status(phantom.APP_SUCCESS, f"Successfully updated incident. {message}")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully updated incident. {message}"
+            )
         else:
             return action_result.set_status(phantom.APP_SUCCESS, "Successfully updated incident")
 
@@ -1371,12 +1629,16 @@ class ThreatstreamConnector(BaseConnector):
 
             if not isinstance(fields, dict):
                 action_result.set_status(
-                    phantom.APP_ERROR, "Error building fields dictionary. Please ensure that provided input is in valid JSON dictionary format"
+                    phantom.APP_ERROR,
+                    "Error building fields dictionary. Please ensure that provided input is in valid JSON dictionary format",
                 )
                 return None
 
             if fields.get("tags") and not isinstance(fields.get("tags"), list):
-                action_result.set_status(phantom.APP_ERROR, "Please enter the value of the key, 'tags', in 'fields' parameter in form of list")
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please enter the value of the key, 'tags', in 'fields' parameter in form of list",
+                )
                 return None
 
             data.update(fields)
@@ -1479,22 +1741,29 @@ class ThreatstreamConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while parsing the JSON string provided in the 'query' parameter. Error: {error_message}"
+                phantom.APP_ERROR,
+                f"Error occurred while parsing the JSON string provided in the 'query' parameter. Error: {error_message}",
             )
 
         order_by = param.get("order_by")
         if order_by:
             payload["order_by"] = order_by
 
-        ret_val, offset = self._validate_integer(action_result, param.get("offset", 0), THREATSTREAM_OFFSET, True)
+        ret_val, offset = self._validate_integer(
+            action_result, param.get("offset", 0), THREATSTREAM_OFFSET, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        records = self._paginator(ENDPOINT_INTELLIGENCE, action_result, payload=payload, offset=offset, limit=limit)
+        records = self._paginator(
+            ENDPOINT_INTELLIGENCE, action_result, payload=payload, offset=offset, limit=limit
+        )
 
         if records is None:
             return action_result.get_status()
@@ -1588,7 +1857,10 @@ class ThreatstreamConnector(BaseConnector):
 
             if param["classification"] not in THREATSTREAM_CLASSIFICATION:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("classification", ", ".join(THREATSTREAM_CLASSIFICATION))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "classification", ", ".join(THREATSTREAM_CLASSIFICATION)
+                    ),
                 )
             if not with_approval:
                 observable_type = param["observable_type"]
@@ -1605,7 +1877,9 @@ class ThreatstreamConnector(BaseConnector):
                 data = {"objects": [{ob_type: value, "classification": param["classification"]}]}
                 if ob_type in ["domain", "url"]:
                     if param.get("allow_unresolved", False):
-                        data.update({"meta": {"allow_unresolved": param.get("allow_unresolved", False)}})
+                        data.update(
+                            {"meta": {"allow_unresolved": param.get("allow_unresolved", False)}}
+                        )
             else:
                 key = "threat_type"
                 endpoint = ENDPOINT_IMPORT_APPROVAL_IOC
@@ -1624,11 +1898,14 @@ class ThreatstreamConnector(BaseConnector):
                     )
 
                 if not isinstance(fields, dict):
-                    return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_JSON)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_JSON
+                    )
 
                 if with_approval and "confidence" not in fields:
                     return action_result.set_status(
-                        phantom.APP_ERROR, "Providing 'confidence' in fields parameter is mandatory for importing an observable with approval"
+                        phantom.APP_ERROR,
+                        "Providing 'confidence' in fields parameter is mandatory for importing an observable with approval",
                     )
 
                 if key in fields:
@@ -1650,7 +1927,9 @@ class ThreatstreamConnector(BaseConnector):
                 )
 
         else:
-            ret_val, confidence = self._validate_integer(action_result, param.get("confidence", 100), THREATSTREAM_INVALID_CONFIDENCE)
+            ret_val, confidence = self._validate_integer(
+                action_result, param.get("confidence", 100), THREATSTREAM_INVALID_CONFIDENCE
+            )
             if phantom.is_fail(ret_val):
                 return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_INVALID_CONFIDENCE)
             indicator_type = param["indicator_type"]
@@ -1661,12 +1940,18 @@ class ThreatstreamConnector(BaseConnector):
 
             if severity and severity not in THREATSTREAM_SEVERITY:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("severity", ", ".join(THREATSTREAM_SEVERITY))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "severity", ", ".join(THREATSTREAM_SEVERITY)
+                    ),
                 )
 
             if classification and classification not in THREATSTREAM_CLASSIFICATION:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("classification", ", ".join(THREATSTREAM_CLASSIFICATION))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "classification", ", ".join(THREATSTREAM_CLASSIFICATION)
+                    ),
                 )
 
             if not with_approval:
@@ -1696,7 +1981,10 @@ class ThreatstreamConnector(BaseConnector):
                     value = param["domain"]
                     object_dict.update({"domain": value})
 
-                if action_name in [self.ACTION_ID_IMPORT_DOMAIN_OBSERVABLES, self.ACTION_ID_IMPORT_URL_OBSERVABLES]:
+                if action_name in [
+                    self.ACTION_ID_IMPORT_DOMAIN_OBSERVABLES,
+                    self.ACTION_ID_IMPORT_URL_OBSERVABLES,
+                ]:
                     if param.get("allow_unresolved", False):
                         data = {"meta": {"allow_unresolved": param.get("allow_unresolved", False)}}
 
@@ -1763,7 +2051,9 @@ class ThreatstreamConnector(BaseConnector):
         if with_approval:
             data = self._serialize_form_fields(data)
 
-        ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload=payload, data=data, method=method, use_json=use_json)
+        ret_val, resp_json = self._make_rest_call(
+            action_result, endpoint, payload=payload, data=data, method=method, use_json=use_json
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1774,7 +2064,9 @@ class ThreatstreamConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary["created_on_cloud"] = create_on_cloud or self._is_cloud_instance
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully sent the request for importing the observable")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully sent the request for importing the observable"
+        )
 
     def _handle_import_email_observable(self, param):
         self._save_action_handler_progress()
@@ -1829,13 +2121,18 @@ class ThreatstreamConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         config = self.get_config()
 
-        ret_val, intelligence_id = self._validate_integer(action_result, param["id"], THREATSTREAM_INTELLIGENCE_ID)
+        ret_val, intelligence_id = self._validate_integer(
+            action_result, param["id"], THREATSTREAM_INTELLIGENCE_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         org_id = config.get("organization_id", None)
         if org_id is None:
-            return action_result.set_status(phantom.APP_ERROR, "Please set the organization ID config value prior to tagging an observable")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please set the organization ID config value prior to tagging an observable",
+            )
 
         payload = self._generate_payload()
 
@@ -1847,24 +2144,38 @@ class ThreatstreamConnector(BaseConnector):
 
         tlp = param.get("tlp", "red")
         if tlp and tlp not in THREATSTREAM_TLP:
-            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("tlp", ", ".join(THREATSTREAM_TLP)))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                THREATSTREAM_INVALID_SELECTION.format("tlp", ", ".join(THREATSTREAM_TLP)),
+            )
 
         for tag in tags:
             data[THREATSTREAM_JSON_TAGS].append(
-                {"name": tag, "org_id": org_id, "tlp": tlp, THREATSTREAM_JSON_SOURCE_USER_ID: param[THREATSTREAM_JSON_SOURCE_USER_ID]}
+                {
+                    "name": tag,
+                    "org_id": org_id,
+                    "tlp": tlp,
+                    THREATSTREAM_JSON_SOURCE_USER_ID: param[THREATSTREAM_JSON_SOURCE_USER_ID],
+                }
             )
 
         endpoint = ENDPOINT_TAG_IOC.format(indicator_id=intelligence_id)
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, data=data, method="post"
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="post")
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, endpoint, payload, data=data, method="post"
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1878,7 +2189,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
         payload = self._generate_payload()
-        ret_val, endpoint = self._normalize_submit_endpoint(action_result, param.get("endpoint"), report=False)
+        ret_val, endpoint = self._normalize_submit_endpoint(
+            action_result, param.get("endpoint"), report=False
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1887,14 +2200,18 @@ class ThreatstreamConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(resp_json)
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved detonation status")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved detonation status"
+        )
 
     def _handle_get_report(self, param):
         self._save_action_handler_progress()
 
         action_result = self.add_action_result(ActionResult(dict(param)))
         payload = self._generate_payload()
-        ret_val, endpoint = self._normalize_submit_endpoint(action_result, param.get("endpoint"), report=True)
+        ret_val, endpoint = self._normalize_submit_endpoint(
+            action_result, param.get("endpoint"), report=True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1903,7 +2220,9 @@ class ThreatstreamConnector(BaseConnector):
             return action_result.get_status()
         action_result.add_data(resp_json)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved detonation report")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved detonation report"
+        )
 
     def _build_data_detonate_actions(self, action_result, data, param):
         # Preparing data dictionary
@@ -1936,7 +2255,9 @@ class ThreatstreamConnector(BaseConnector):
             _success, _message, vault_info = phrules.vault_info(vault_id=vault_id)
             vault_info = next(iter(vault_info))
         except IndexError:
-            return action_result.set_status(phantom.APP_ERROR, "Vault file could not be found with supplied Vault ID"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Vault file could not be found with supplied Vault ID"
+            ), None
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Vault ID not valid"), None
 
@@ -1949,12 +2270,16 @@ class ThreatstreamConnector(BaseConnector):
 
         vault_path = vault_info.get("path")
         if vault_path is None:
-            return action_result.set_status(phantom.APP_ERROR, "Could not find a path associated with the provided vault ID")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Could not find a path associated with the provided vault ID"
+            )
         try:
             vault_file = open(vault_path, "rb")
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to open vault file: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to open vault file: {error_message}"
+            )
 
         payload = self._generate_payload()
 
@@ -1993,14 +2318,22 @@ class ThreatstreamConnector(BaseConnector):
                 data["use_vmray_sandbox"] = "true"
 
         if param.get("vmray_max_jobs", None) or param.get("vmray_max_jobs", None) == 0:
-            ret_val, vmray_max_jobs = self._validate_integer(action_result, param.get("vmray_max_jobs"), THREATSTREAM_VMRAY_MAX_JOBS)
+            ret_val, vmray_max_jobs = self._validate_integer(
+                action_result, param.get("vmray_max_jobs"), THREATSTREAM_VMRAY_MAX_JOBS
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             if vmray_max_jobs:
                 data["vmray_max_jobs"] = vmray_max_jobs
 
         ret_val, resp_json = self._make_rest_call(
-            action_result, ENDPOINT_DETONATION, payload, data=data, method="post", files=files, use_json=False
+            action_result,
+            ENDPOINT_DETONATION,
+            payload,
+            data=data,
+            method="post",
+            files=files,
+            use_json=False,
         )
 
         if phantom.is_fail(ret_val):
@@ -2048,13 +2381,17 @@ class ThreatstreamConnector(BaseConnector):
                 data["use_vmray_sandbox"] = "true"
 
         if param.get("vmray_max_jobs", None) or param.get("vmray_max_jobs", None) == 0:
-            ret_val, vmray_max_jobs = self._validate_integer(action_result, param.get("vmray_max_jobs"), THREATSTREAM_VMRAY_MAX_JOBS)
+            ret_val, vmray_max_jobs = self._validate_integer(
+                action_result, param.get("vmray_max_jobs"), THREATSTREAM_VMRAY_MAX_JOBS
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             if vmray_max_jobs:
                 data["vmray_max_jobs"] = vmray_max_jobs
 
-        ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_DETONATION, payload, data=data, method="post", use_json=False)
+        ret_val, resp_json = self._make_rest_call(
+            action_result, ENDPOINT_DETONATION, payload, data=data, method="post", use_json=False
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -2067,7 +2404,9 @@ class ThreatstreamConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         payload = self._generate_payload()
-        ret_val, report_id = self._validate_integer(action_result, param["id"], THREATSTREAM_REPORT_ID)
+        ret_val, report_id = self._validate_integer(
+            action_result, param["id"], THREATSTREAM_REPORT_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2079,21 +2418,27 @@ class ThreatstreamConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, vault_details = self._save_pcap_to_vault(resp_json, self.get_container_id(), action_result)
+        ret_val, vault_details = self._save_pcap_to_vault(
+            resp_json, self.get_container_id(), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         action_result.add_data(vault_details)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "PCAP file added successfully to the vault")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "PCAP file added successfully to the vault"
+        )
 
     def _save_pcap_to_vault(self, response, container_id, action_result):
         # get URL to pcap file
         try:
             pcap = response["pcap"]
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, "Could not find PCAP file to download from report"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Could not find PCAP file to download from report"
+            ), None
 
         filename = os.path.basename(urlsplit(pcap).path)
 
@@ -2115,7 +2460,9 @@ class ThreatstreamConnector(BaseConnector):
 
         pcap_file = pcap_response.content
         if not pcap_file:
-            return action_result.set_status(phantom.APP_ERROR, "Could not download PCAP file. Server returned an empty response"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Could not download PCAP file. Server returned an empty response"
+            ), None
 
         # Creating temporary directory and file
         try:
@@ -2126,7 +2473,9 @@ class ThreatstreamConnector(BaseConnector):
             with open(file_path, "wb") as file_obj:
                 file_obj.write(pcap_file)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Error while writing to temporary file", e), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error while writing to temporary file", e
+            ), None
 
         # Adding pcap to vault
         vault_ret_dict = phrules.vault_add(container_id, file_path, filename)
@@ -2135,7 +2484,9 @@ class ThreatstreamConnector(BaseConnector):
         try:
             shutil.rmtree(temp_dir)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Unable to remove temporary directory", e), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to remove temporary directory", e
+            ), None
 
         # Updating data with vault details
         if vault_ret_dict[0]:
@@ -2164,14 +2515,20 @@ class ThreatstreamConnector(BaseConnector):
 
         if resp_json.get("count", 0) <= 0:
             if tracked_container_id is not None:
-                self.debug_print(f"Tracked container {tracked_container_id} for incident {incident_id} no longer exists")
+                self.debug_print(
+                    f"Tracked container {tracked_container_id} for incident {incident_id} no longer exists"
+                )
                 return phantom.APP_ERROR, None
             self.debug_print("No container matched")
             return phantom.APP_SUCCESS, None
 
         matching_containers = resp_json.get("data", [])
         container = next(
-            (item for item in matching_containers if str(item.get("id")) == str(tracked_container_id)),
+            (
+                item
+                for item in matching_containers
+                if str(item.get("id")) == str(tracked_container_id)
+            ),
             None,
         )
         if tracked_container_id is None or container is None:
@@ -2193,7 +2550,9 @@ class ThreatstreamConnector(BaseConnector):
                 resp_json = r.json()
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                self.debug_print(f"Unable to update the name of the ThreatStream incident container: {error_message}")
+                self.debug_print(
+                    f"Unable to update the name of the ThreatStream incident container: {error_message}"
+                )
                 return phantom.APP_SUCCESS, container_id
 
             if not resp_json.get("success"):
@@ -2212,7 +2571,9 @@ class ThreatstreamConnector(BaseConnector):
 
         org_id = config.get("organization_id")
         if org_id is None:
-            return action_result.set_status(phantom.APP_ERROR, "Please set the organization ID config value before polling")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please set the organization ID config value before polling"
+            )
 
         self.save_progress("Retrieving incidents...")
 
@@ -2226,7 +2587,8 @@ class ThreatstreamConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while fetching the incident ID of the last ingestion run. Error: {error_message}"
+                phantom.APP_ERROR,
+                f"Error occurred while fetching the incident ID of the last ingestion run. Error: {error_message}",
             )
 
         try:
@@ -2253,7 +2615,9 @@ class ThreatstreamConnector(BaseConnector):
             )
 
         if start_ingestion_time:
-            payload = self._generate_payload(order_by="modified_ts", modified_ts__gte=start_ingestion_time)
+            payload = self._generate_payload(
+                order_by="modified_ts", modified_ts__gte=start_ingestion_time
+            )
         else:
             payload = self._generate_payload(order_by="modified_ts")
 
@@ -2261,7 +2625,13 @@ class ThreatstreamConnector(BaseConnector):
         if limit:
             offset = 0
             while len(incidents) < limit:
-                interim_incidents = self._paginator(ENDPOINT_INCIDENT, action_result, payload=payload, offset=offset, limit=DEFAULT_MAX_RESULTS)
+                interim_incidents = self._paginator(
+                    ENDPOINT_INCIDENT,
+                    action_result,
+                    payload=payload,
+                    offset=offset,
+                    limit=DEFAULT_MAX_RESULTS,
+                )
 
                 if interim_incidents is None:
                     return action_result.get_status()
@@ -2283,7 +2653,9 @@ class ThreatstreamConnector(BaseConnector):
             # Fetch only the incidents equal to the number denoted by limit
             incidents = incidents[:limit]
         else:
-            interim_incidents = self._paginator(ENDPOINT_INCIDENT, action_result, payload=payload, limit=limit)
+            interim_incidents = self._paginator(
+                ENDPOINT_INCIDENT, action_result, payload=payload, limit=limit
+            )
 
             if interim_incidents is None:
                 return action_result.get_status()
@@ -2299,14 +2671,18 @@ class ThreatstreamConnector(BaseConnector):
                         )
                     )
 
-        self.save_progress(f"Fetched {len(incidents)} incidents in the oldest first order based on modified_ts time.")
+        self.save_progress(
+            f"Fetched {len(incidents)} incidents in the oldest first order based on modified_ts time."
+        )
         self.save_progress("Started incident and intelligence artifacts creation...")
 
         failed_incident_ids = []
         checkpoint_time = None
 
         for i, incident in enumerate(incidents):
-            self.send_progress(f"Processing incident and corresponding intelligence artifacts - {((i + 1) / len(incidents)) * 100} %")
+            self.send_progress(
+                f"Processing incident and corresponding intelligence artifacts - {((i + 1) / len(incidents)) * 100} %"
+            )
             # self.send_progress("Processing containers and artifacts creation for the incident ID: {0}".format(incident.get("id")))
             # Handle the ingest_only_published_incidents scenario
             if config.get("ingest_only_published_incidents", False):
@@ -2320,9 +2696,13 @@ class ThreatstreamConnector(BaseConnector):
                         checkpoint_time = incident.get("modified_ts")
                     continue
 
-            self.debug_print("Retrieving details for the incident ID: {}".format(incident.get("id")))
+            self.debug_print(
+                "Retrieving details for the incident ID: {}".format(incident.get("id"))
+            )
 
-            ret_val, resp_json = self._get_incident_support(action_result, incident_id=incident["id"])
+            ret_val, resp_json = self._get_incident_support(
+                action_result, incident_id=incident["id"]
+            )
 
             if not ret_val:
                 self.debug_print(
@@ -2351,7 +2731,9 @@ class ThreatstreamConnector(BaseConnector):
                     tags = item.get("tags")
 
                     for j, tag in enumerate(tags):
-                        tags_dict[f"tag_{j + 1}"] = "    ||    ".join(f"{key} : {value}" for key, value in tag.items())
+                        tags_dict[f"tag_{j + 1}"] = "    ||    ".join(
+                            f"{key} : {value}" for key, value in tag.items()
+                        )
 
                     item["tags_formatted"] = tags_dict
 
@@ -2377,23 +2759,34 @@ class ThreatstreamConnector(BaseConnector):
                 tags = resp_json.get("tags_v2")
 
                 for j, tag in enumerate(tags):
-                    tags_dict[f"tag_v2_{j + 1}"] = "    ||    ".join(f"{key} : {value}" for key, value in tag.items())
+                    tags_dict[f"tag_v2_{j + 1}"] = "    ||    ".join(
+                        f"{key} : {value}" for key, value in tag.items()
+                    )
 
                 resp_json["tags_v2_formatted"] = tags_dict
 
             artifact["cef"] = resp_json
-            artifact["cef_types"] = {"id": ["threatstream incident id"], "organization_id": ["threatstream organization id"]}
+            artifact["cef_types"] = {
+                "id": ["threatstream incident id"],
+                "organization_id": ["threatstream organization id"],
+            }
             artifacts_list.append(artifact)
 
             incident_id = resp_json.get("id")
-            ret_val, existing_container_id = self._check_and_update_container_already_exists(incident_id, resp_json.get("name"))
+            ret_val, existing_container_id = self._check_and_update_container_already_exists(
+                incident_id, resp_json.get("name")
+            )
             if phantom.is_fail(ret_val):
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     f"Refusing to ingest ThreatStream incident {incident_id} into an untracked container",
                 )
 
-            self.debug_print("Saving container and adding artifacts for the incident ID: {}".format(resp_json.get("id")))
+            self.debug_print(
+                "Saving container and adding artifacts for the incident ID: {}".format(
+                    resp_json.get("id")
+                )
+            )
 
             if not existing_container_id:
                 container = dict()
@@ -2415,14 +2808,18 @@ class ThreatstreamConnector(BaseConnector):
                     return action_result.set_status(phantom.APP_ERROR, "Failed creating container")
 
                 if "duplicate" in str(message).lower():
-                    self.debug_print(f"Refusing duplicate container returned for ThreatStream incident {incident_id}: {message}")
+                    self.debug_print(
+                        f"Refusing duplicate container returned for ThreatStream incident {incident_id}: {message}"
+                    )
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         f"Refusing to ingest ThreatStream incident {incident_id} into an untracked duplicate container",
                     )
 
                 existing_container_id = container_id
-                self._state.setdefault("incident_container_ids", {})[str(incident_id)] = container_id
+                self._state.setdefault("incident_container_ids", {})[str(incident_id)] = (
+                    container_id
+                )
 
             # Add the artifacts_list to either the created or
             # the existing container with ID in existing_container_id
@@ -2432,10 +2829,17 @@ class ThreatstreamConnector(BaseConnector):
             ret_val, message, _ = self.save_artifacts(artifacts_list)
 
             if not ret_val:
-                self.debug_print("Error while saving the artifact for the incident ID: {}".format(resp_json.get("id")), message)
+                self.debug_print(
+                    "Error while saving the artifact for the incident ID: {}".format(
+                        resp_json.get("id")
+                    ),
+                    message,
+                )
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    "Error occurred while saving the artifact for the incident ID: {}. Error message: {}".format(resp_json.get("id"), message),
+                    "Error occurred while saving the artifact for the incident ID: {}. Error message: {}".format(
+                        resp_json.get("id"), message
+                    ),
                 )
 
             if not failed_incident_ids:
@@ -2453,7 +2857,11 @@ class ThreatstreamConnector(BaseConnector):
             if last_incident_time:
                 try:
                     parsed_time = dateutil.parser.parse(last_incident_time)
-                    now = datetime.datetime.now(parsed_time.tzinfo) if parsed_time.tzinfo else datetime.datetime.now()
+                    now = (
+                        datetime.datetime.now(parsed_time.tzinfo)
+                        if parsed_time.tzinfo
+                        else datetime.datetime.now()
+                    )
                     if parsed_time > now:
                         self.debug_print(
                             f"Upstream modified_ts '{last_incident_time}' is in the future; clamping poll checkpoint to the current time"
@@ -2461,23 +2869,31 @@ class ThreatstreamConnector(BaseConnector):
                         last_incident_time = now.strftime("%Y-%m-%dT%H:%M:%S.%f")
                     self._state["last_incident_time"] = last_incident_time
                 except (ValueError, OverflowError, TypeError) as e:
-                    self.debug_print(f"Ignoring unparseable upstream modified_ts '{last_incident_time}' for the poll checkpoint: {e}")
+                    self.debug_print(
+                        f"Ignoring unparseable upstream modified_ts '{last_incident_time}' for the poll checkpoint: {e}"
+                    )
 
         if not self.is_poll_now():
             self._state["first_run"] = False
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved and ingested the list of incidents")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved and ingested the list of incidents"
+        )
 
     def _handle_import_session_search(self, param):
         self._save_action_handler_progress()
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, offset = self._validate_integer(action_result, param.get("offset", 0), THREATSTREAM_OFFSET, True)
+        ret_val, offset = self._validate_integer(
+            action_result, param.get("offset", 0), THREATSTREAM_OFFSET, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2494,7 +2910,9 @@ class ThreatstreamConnector(BaseConnector):
             status = ",".join(status_list)
             payload["status__in"] = status
 
-        import_sessions = self._paginator(ENDPOINT_IMPORT_SESSION, action_result, limit=limit, payload=payload, offset=offset)
+        import_sessions = self._paginator(
+            ENDPOINT_IMPORT_SESSION, action_result, limit=limit, payload=payload, offset=offset
+        )
         if import_sessions is None:
             return action_result.get_status()
 
@@ -2513,7 +2931,9 @@ class ThreatstreamConnector(BaseConnector):
 
         intelligence_source = param.get("intelligence_source")
 
-        ret_val, item_id = self._validate_integer(action_result, param["item_id"], THREATSTREAM_ITEM_ID, True)
+        ret_val, item_id = self._validate_integer(
+            action_result, param["item_id"], THREATSTREAM_ITEM_ID, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2530,13 +2950,21 @@ class ThreatstreamConnector(BaseConnector):
         any_failed = False
 
         if tlp and tlp not in THREATSTREAM_TLP:
-            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("tlp", ", ".join(THREATSTREAM_TLP)))
-
-        if (threat_model_type or threat_model_to_associate) and not (threat_model_type and threat_model_to_associate):
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide both 'threat_model_type' and 'threat_model_to_associate' parameters"
+                phantom.APP_ERROR,
+                THREATSTREAM_INVALID_SELECTION.format("tlp", ", ".join(THREATSTREAM_TLP)),
             )
-        if not (tlp or tags or comment or intelligence_source or expire_time) and not (threat_model_type and threat_model_to_associate):
+
+        if (threat_model_type or threat_model_to_associate) and not (
+            threat_model_type and threat_model_to_associate
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide both 'threat_model_type' and 'threat_model_to_associate' parameters",
+            )
+        if not (tlp or tags or comment or intelligence_source or expire_time) and not (
+            threat_model_type and threat_model_to_associate
+        ):
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Please provide either 'tlp' or 'tags' or 'comment' or 'threat_model_type' and 'threat_model_associate' parameter",
@@ -2546,7 +2974,12 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
 
-        if tlp or intelligence_source or expire_time or (threat_model_type and threat_model_to_associate):
+        if (
+            tlp
+            or intelligence_source
+            or expire_time
+            or (threat_model_type and threat_model_to_associate)
+        ):
             data = {}
             threat_model_msg = ""
             param_list = []
@@ -2560,7 +2993,9 @@ class ThreatstreamConnector(BaseConnector):
                 if expire_time == "null":
                     expire_time = None
                 else:
-                    ret_val = self._validate_expiration_date(action_result, expire_time, "expire_time")
+                    ret_val = self._validate_expiration_date(
+                        action_result, expire_time, "expire_time"
+                    )
                     if phantom.is_fail(ret_val):
                         return action_result.get_status()
                 data["expiration_ts"] = expire_time
@@ -2569,7 +3004,9 @@ class ThreatstreamConnector(BaseConnector):
                 threat_model_type_list = [x.strip() for x in threat_model_type.split(",")]
                 threat_model_type_list = list(filter(None, threat_model_type_list))
 
-                threat_model_to_associate_list = [x.strip() for x in threat_model_to_associate.split(",")]
+                threat_model_to_associate_list = [
+                    x.strip() for x in threat_model_to_associate.split(",")
+                ]
                 threat_model_to_associate_list = list(filter(None, threat_model_to_associate_list))
 
                 if len(threat_model_to_associate_list) != len(threat_model_type_list):
@@ -2588,19 +3025,42 @@ class ThreatstreamConnector(BaseConnector):
 
             endpoint = f"{ENDPOINT_IMPORT_SESSION}{item_id}/"
 
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint=endpoint, payload=payload, headers=None, data=data, method="patch")
-            if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message() and payload.get("remote_api") != "true":
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                endpoint=endpoint,
+                payload=payload,
+                headers=None,
+                data=data,
+                method="patch",
+            )
+            if (
+                phantom.is_fail(ret_val)
+                and "Status Code: 404" in action_result.get_message()
+                and payload.get("remote_api") != "true"
+            ):
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, endpoint=endpoint, payload=payload, headers=None, data=data, method="patch"
+                    action_result,
+                    endpoint=endpoint,
+                    payload=payload,
+                    headers=None,
+                    data=data,
+                    method="patch",
                 )
             if phantom.is_fail(ret_val):
                 any_failed = True
-                msg = "{}Error: {}".format("Unable to update {}. ".format(param_list if param_list else ""), action_result.get_message())
+                msg = "{}Error: {}".format(
+                    "Unable to update {}. ".format(param_list if param_list else ""),
+                    action_result.get_message(),
+                )
                 messages.append(msg)
             else:
                 updated = True
-                messages.append("{}{}".format(threat_model_msg, f"Successfully updated {param_list}" if param_list else ""))
+                messages.append(
+                    "{}{}".format(
+                        threat_model_msg, f"Successfully updated {param_list}" if param_list else ""
+                    )
+                )
 
         if tags:
             data = {}
@@ -2625,7 +3085,11 @@ class ThreatstreamConnector(BaseConnector):
                 data=data,
                 method="post",
             )
-            if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message() and payload.get("remote_api") != "true":
+            if (
+                phantom.is_fail(ret_val)
+                and "Status Code: 404" in action_result.get_message()
+                and payload.get("remote_api") != "true"
+            ):
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
                     action_result,
@@ -2646,16 +3110,28 @@ class ThreatstreamConnector(BaseConnector):
             payload["default_comment"] = comment
 
             ret_val, resp_json = self._make_rest_call(
-                action_result, endpoint=ENDPOINT_COMMENT_IMPORT_SESSION.format(session_id=item_id), payload=payload, method="patch"
+                action_result,
+                endpoint=ENDPOINT_COMMENT_IMPORT_SESSION.format(session_id=item_id),
+                payload=payload,
+                method="patch",
             )
-            if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message() and payload.get("remote_api") != "true":
+            if (
+                phantom.is_fail(ret_val)
+                and "Status Code: 404" in action_result.get_message()
+                and payload.get("remote_api") != "true"
+            ):
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, endpoint=ENDPOINT_COMMENT_IMPORT_SESSION.format(session_id=item_id), payload=payload, method="patch"
+                    action_result,
+                    endpoint=ENDPOINT_COMMENT_IMPORT_SESSION.format(session_id=item_id),
+                    payload=payload,
+                    method="patch",
                 )
             if phantom.is_fail(ret_val):
                 any_failed = True
-                messages.append(f"Unable to update the comment. Error: {action_result.get_message()}")
+                messages.append(
+                    f"Unable to update the comment. Error: {action_result.get_message()}"
+                )
             else:
                 updated = True
                 messages.append("Successfully updated comment")
@@ -2667,7 +3143,10 @@ class ThreatstreamConnector(BaseConnector):
 
         ret_val, resp_json = self._make_rest_call(action_result, endpoint=endpoint, payload=payload)
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "Error occurred while fetching the details. {}".format(". ".join(messages)))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while fetching the details. {}".format(". ".join(messages)),
+            )
 
         action_result.add_data(resp_json)
 
@@ -2677,7 +3156,9 @@ class ThreatstreamConnector(BaseConnector):
         self._save_action_handler_progress()
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         payload = self._generate_payload()
@@ -2694,11 +3175,16 @@ class ThreatstreamConnector(BaseConnector):
         if param.get("publication_status"):
             if param.get("publication_status") not in THREATSTREAM_PUBLICATION_STATUS:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("publication status", ", ".join(THREATSTREAM_PUBLICATION_STATUS))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "publication status", ", ".join(THREATSTREAM_PUBLICATION_STATUS)
+                    ),
                 )
             payload["publication_status"] = param.get("publication_status")
 
-        threat_models = self._paginator(ENDPOINT_THREAT_MODEL_SEARCH, action_result, limit=limit, payload=payload)
+        threat_models = self._paginator(
+            ENDPOINT_THREAT_MODEL_SEARCH, action_result, limit=limit, payload=payload
+        )
 
         if threat_models is None:
             return action_result.get_status()
@@ -2708,7 +3194,9 @@ class ThreatstreamConnector(BaseConnector):
         if new_limit and not param.get("model_type"):
             payload["model_type"] = "vulnerability"
 
-            vulnerability_threat_models = self._paginator(ENDPOINT_THREAT_MODEL_SEARCH, action_result, limit=new_limit, payload=payload)
+            vulnerability_threat_models = self._paginator(
+                ENDPOINT_THREAT_MODEL_SEARCH, action_result, limit=new_limit, payload=payload
+            )
 
             if vulnerability_threat_models is None:
                 return action_result.get_status()
@@ -2783,12 +3271,18 @@ class ThreatstreamConnector(BaseConnector):
 
         if status and status not in THREATSTREAM_PUBLICATION_STATUS:
             return action_result.set_status(
-                phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("status", ", ".join(THREATSTREAM_PUBLICATION_STATUS))
+                phantom.APP_ERROR,
+                THREATSTREAM_INVALID_SELECTION.format(
+                    "status", ", ".join(THREATSTREAM_PUBLICATION_STATUS)
+                ),
             )
 
         if body_content_type and body_content_type not in THREATSTREAM_BODY_CONTENT_TYPE:
             return action_result.set_status(
-                phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("body content type", ", ".join(THREATSTREAM_BODY_CONTENT_TYPE))
+                phantom.APP_ERROR,
+                THREATSTREAM_INVALID_SELECTION.format(
+                    "body content type", ", ".join(THREATSTREAM_BODY_CONTENT_TYPE)
+                ),
             )
 
         if local_intelligence:
@@ -2822,7 +3316,9 @@ class ThreatstreamConnector(BaseConnector):
 
         if create_on_cloud or self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_THREAT_BULLETIN, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_THREAT_BULLETIN, payload, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -2830,7 +3326,8 @@ class ThreatstreamConnector(BaseConnector):
             threat_bulletin_id = resp_json.get("id")
             if not threat_bulletin_id:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Error while fetching the threat bulletin ID of the created threat bulletin on the cloud"
+                    phantom.APP_ERROR,
+                    "Error while fetching the threat bulletin ID of the created threat bulletin on the cloud",
                 )
 
             output_message = THREATSTREAM_SUCCESS_THREATBULLETIN_MESSAGE.format(threat_bulletin_id)
@@ -2849,7 +3346,9 @@ class ThreatstreamConnector(BaseConnector):
                     is_error = True
                     output_message = "{}. {}. Details: {}".format(
                         output_message,
-                        THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                        THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                            ", ".join(cloud_intelligence)
+                        ),
                         action_result.get_message(),
                     )
 
@@ -2871,7 +3370,9 @@ class ThreatstreamConnector(BaseConnector):
                     is_error = True
                     output_message = "{}. {}. Details: {}".format(
                         output_message,
-                        THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence)),
+                        THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                            ", ".join(local_intelligence)
+                        ),
                         action_result.get_message(),
                     )
 
@@ -2879,7 +3380,9 @@ class ThreatstreamConnector(BaseConnector):
                     intelligence.extend(response.get("local_ids"))
 
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_THREAT_BULLETIN, payload, data=data, method="post")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_THREAT_BULLETIN, payload, data=data, method="post"
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -2887,7 +3390,8 @@ class ThreatstreamConnector(BaseConnector):
             threat_bulletin_id = resp_json.get("id")
             if not threat_bulletin_id:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Error while fetching the threat bulletin ID of the created threat bulletin on the on-prem"
+                    phantom.APP_ERROR,
+                    "Error while fetching the threat bulletin ID of the created threat bulletin on the on-prem",
                 )
 
             output_message = THREATSTREAM_SUCCESS_THREATBULLETIN_MESSAGE.format(threat_bulletin_id)
@@ -2910,9 +3414,7 @@ class ThreatstreamConnector(BaseConnector):
 
                 if phantom.is_fail(ret_val):
                     is_error = True
-                    output_message = (
-                        f"{output_message}. Error while adding intelligence to the threat bulletin. Details: {action_result.get_message()}"
-                    )
+                    output_message = f"{output_message}. Error while adding intelligence to the threat bulletin. Details: {action_result.get_message()}"
 
                 if response and response.get("remote_ids"):
                     intelligence.extend(response.get("remote_ids"))
@@ -2932,7 +3434,9 @@ class ThreatstreamConnector(BaseConnector):
 
             resp_json["intelligence"] = intel_list
 
-            message = "Threat bulletin created successfully. Associated intelligence : {}".format(", ".join(msg_intel))
+            message = "Threat bulletin created successfully. Associated intelligence : {}".format(
+                ", ".join(msg_intel)
+            )
 
         elif local_intelligence or cloud_intelligence:
             message = "Threat bulletin created successfully. None of the intelligence got associated, please provide valid intelligence"
@@ -2941,24 +3445,26 @@ class ThreatstreamConnector(BaseConnector):
             message = "Threat bulletin created successfully"
 
         if attachments:
-            ret_val, resp_json = self._add_threat_bulletin_attachment(action_result, attachments, threat_bulletin_id, payload, resp_json)
+            ret_val, resp_json = self._add_threat_bulletin_attachment(
+                action_result, attachments, threat_bulletin_id, payload, resp_json
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
-                output_message = (
-                    f"{output_message}. Error while adding attachments to the threat bulletin. Details: {action_result.get_message()}"
-                )
+                output_message = f"{output_message}. Error while adding attachments to the threat bulletin. Details: {action_result.get_message()}"
 
         if import_sessions:
-            ret_val, resp_json = self._add_threat_bulletin_sessions(action_result, import_sessions, threat_bulletin_id, payload, resp_json)
+            ret_val, resp_json = self._add_threat_bulletin_sessions(
+                action_result, import_sessions, threat_bulletin_id, payload, resp_json
+            )
 
             if phantom.is_fail(ret_val):
                 is_error = True
-                output_message = (
-                    f"{output_message}. Error while adding import sessions to the threat bulletin. Details: {action_result.get_message()}"
-                )
+                output_message = f"{output_message}. Error while adding import sessions to the threat bulletin. Details: {action_result.get_message()}"
 
         if comments:
-            ret_val, response = self.add_comment(action_result, comments, "tipreport", threat_bulletin_id, payload)
+            ret_val, response = self.add_comment(
+                action_result, comments, "tipreport", threat_bulletin_id, payload
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 output_message = f"{output_message}. Error while adding comments to the threat bulletin. Details: {action_result.get_message()}"
@@ -3013,7 +3519,10 @@ class ThreatstreamConnector(BaseConnector):
         if status:
             if status not in THREATSTREAM_PUBLICATION_STATUS:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("publication status", ", ".join(THREATSTREAM_PUBLICATION_STATUS))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "publication status", ", ".join(THREATSTREAM_PUBLICATION_STATUS)
+                    ),
                 )
             data.update({"status": status})
 
@@ -3029,11 +3538,17 @@ class ThreatstreamConnector(BaseConnector):
         output_message = None
         is_error = False
 
-        ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload)
+        ret_val, resp_json = self._make_rest_call(
+            action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload
+        )
 
         if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                payload,
+            )
             del payload["remote_api"]
 
         if phantom.is_fail(ret_val):
@@ -3047,7 +3562,11 @@ class ThreatstreamConnector(BaseConnector):
                 data.update({"intelligence": cloud_intelligence})
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                payload,
+                data=data,
+                method="patch",
             )
         else:
             if local_intelligence or cloud_intelligence:
@@ -3073,7 +3592,9 @@ class ThreatstreamConnector(BaseConnector):
 
                         ret_val, resp_json = self._make_rest_call(
                             action_result,
-                            ENDPOINT_THREAT_BULLETIN_ASSOCIATE_INTELLIGENCE.format(id=threat_bulletin_id),
+                            ENDPOINT_THREAT_BULLETIN_ASSOCIATE_INTELLIGENCE.format(
+                                id=threat_bulletin_id
+                            ),
                             payload,
                             data=intel_data,
                             method="post",
@@ -3084,12 +3605,16 @@ class ThreatstreamConnector(BaseConnector):
                             if output_message:
                                 output_message = "{}. {}. Details: {}".format(
                                     output_message,
-                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                        ", ".join(local_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
                             else:
                                 output_message = "{}. Details: {}".format(
-                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                        ", ".join(local_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
                         del intel_data["local_ids"]
@@ -3101,7 +3626,9 @@ class ThreatstreamConnector(BaseConnector):
                         payload["remote_api"] = "true"
                         ret_val, resp_json = self._make_rest_call(
                             action_result,
-                            ENDPOINT_THREAT_BULLETIN_ASSOCIATE_INTELLIGENCE.format(id=threat_bulletin_id),
+                            ENDPOINT_THREAT_BULLETIN_ASSOCIATE_INTELLIGENCE.format(
+                                id=threat_bulletin_id
+                            ),
                             payload,
                             data=intel_data,
                             method="post",
@@ -3112,12 +3639,16 @@ class ThreatstreamConnector(BaseConnector):
                             if output_message:
                                 output_message = "{}. {}. Details: {}".format(
                                     output_message,
-                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
                             else:
                                 output_message = "{}. Details: {}".format(
-                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
 
@@ -3151,13 +3682,21 @@ class ThreatstreamConnector(BaseConnector):
 
             # Update the incident in all cases with data or with empty data to get the latest intelligence values associated with it
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                payload,
+                data=data,
+                method="patch",
             )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload, data=data, method="patch"
+                    action_result,
+                    ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                    payload,
+                    data=data,
+                    method="patch",
                 )
 
         if phantom.is_fail(ret_val):
@@ -3176,36 +3715,36 @@ class ThreatstreamConnector(BaseConnector):
             resp_json["intelligence"] = intel_list
 
         if attachments:
-            ret_val, resp_json = self._add_threat_bulletin_attachment(action_result, attachments, threat_bulletin_id, payload, resp_json)
+            ret_val, resp_json = self._add_threat_bulletin_attachment(
+                action_result, attachments, threat_bulletin_id, payload, resp_json
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 if output_message:
-                    output_message = (
-                        f"{output_message}. Error while updating attachments to the threat bulletin. Details: {action_result.get_message()}"
-                    )
+                    output_message = f"{output_message}. Error while updating attachments to the threat bulletin. Details: {action_result.get_message()}"
                 else:
                     output_message = f"Error while updating attachments to the threat bulletin. Details: {action_result.get_message()}"
 
         if import_sessions:
-            ret_val, resp_json = self._add_threat_bulletin_sessions(action_result, import_sessions, threat_bulletin_id, payload, resp_json)
+            ret_val, resp_json = self._add_threat_bulletin_sessions(
+                action_result, import_sessions, threat_bulletin_id, payload, resp_json
+            )
 
             if phantom.is_fail(ret_val):
                 is_error = True
                 if output_message:
-                    output_message = (
-                        f"{output_message}. Error while updating import sessions to the threat bulletin. Details: {action_result.get_message()}"
-                    )
+                    output_message = f"{output_message}. Error while updating import sessions to the threat bulletin. Details: {action_result.get_message()}"
                 else:
                     output_message = f"Error while updating import sessions to the threat bulletin. Details: {action_result.get_message()}"
 
         if comments:
-            ret_val, response = self.add_comment(action_result, comments, "tipreport", threat_bulletin_id, payload)
+            ret_val, response = self.add_comment(
+                action_result, comments, "tipreport", threat_bulletin_id, payload
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 if output_message:
-                    output_message = (
-                        f"{output_message}. Error while updating comments to the threat bulletin. Details: {action_result.get_message()}"
-                    )
+                    output_message = f"{output_message}. Error while updating comments to the threat bulletin. Details: {action_result.get_message()}"
                 else:
                     output_message = f"Error while updating comments to the threat bulletin. Details: {action_result.get_message()}"
 
@@ -3220,16 +3759,22 @@ class ThreatstreamConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, output_message)
 
         if message:
-            return action_result.set_status(phantom.APP_SUCCESS, f"Successfully updated threat bulletin. {message}")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully updated threat bulletin. {message}"
+            )
         else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully updated threat bulletin")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Successfully updated threat bulletin"
+            )
 
     def _handle_delete_threat_bulletin(self, param):
         self._save_action_handler_progress()
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, threat_bulletin_id = self._validate_integer(action_result, param["threat_bulletin_id"], THREATSTREAM_THREAT_BULLETIN_ID)
+        ret_val, threat_bulletin_id = self._validate_integer(
+            action_result, param["threat_bulletin_id"], THREATSTREAM_THREAT_BULLETIN_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3238,17 +3783,26 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload, method="delete"
+                action_result,
+                ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                payload,
+                method="delete",
             )
         else:
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload, method="delete"
+                action_result,
+                ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                payload,
+                method="delete",
             )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id), payload, method="delete"
+                    action_result,
+                    ENDPOINT_UPDATE_THREAT_BULLETIN.format(id=threat_bulletin_id),
+                    payload,
+                    method="delete",
                 )
 
         if phantom.is_fail(ret_val):
@@ -3262,7 +3816,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3274,7 +3830,10 @@ class ThreatstreamConnector(BaseConnector):
         if param.get("status"):
             if param.get("status") not in THREATSTREAM_PUBLICATION_STATUS:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("status", ", ".join(THREATSTREAM_PUBLICATION_STATUS))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "status", ", ".join(THREATSTREAM_PUBLICATION_STATUS)
+                    ),
                 )
             payload["status"] = param.get("status")
 
@@ -3290,7 +3849,9 @@ class ThreatstreamConnector(BaseConnector):
         if param.get("assignee_user_id", None):
             payload["assignee_user_id"] = param.get("assignee_user_id")
 
-        threat_bulletins = self._paginator(ENDPOINT_THREAT_BULLETIN, action_result, payload=payload, limit=limit)
+        threat_bulletins = self._paginator(
+            ENDPOINT_THREAT_BULLETIN, action_result, payload=payload, limit=limit
+        )
 
         if threat_bulletins is None:
             return action_result.get_status()
@@ -3309,12 +3870,21 @@ class ThreatstreamConnector(BaseConnector):
         regex = self._SUBMIT_REPORT_ENDPOINT_RE if report else self._SUBMIT_STATUS_ENDPOINT_RE
         example_endpoint = "/api/v1/submit/<id>/report/" if report else "/api/v1/submit/<id>/"
 
-        if parsed_endpoint.scheme or parsed_endpoint.netloc or parsed_endpoint.query or parsed_endpoint.fragment:
-            return action_result.set_status(phantom.APP_ERROR, f"Please provide a {example_endpoint} endpoint"), None
+        if (
+            parsed_endpoint.scheme
+            or parsed_endpoint.netloc
+            or parsed_endpoint.query
+            or parsed_endpoint.fragment
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Please provide a {example_endpoint} endpoint"
+            ), None
 
         match = regex.fullmatch(parsed_endpoint.path)
         if not match:
-            return action_result.set_status(phantom.APP_ERROR, f"Please provide a {example_endpoint} endpoint"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Please provide a {example_endpoint} endpoint"
+            ), None
 
         report_id = match.group(1)
         if report:
@@ -3324,9 +3894,13 @@ class ThreatstreamConnector(BaseConnector):
     def _validate_association_path_params(self, action_result, param):
         for key in ("entity_type", "associated_entity_type"):
             if not self._API_PATH_SEGMENT_RE.fullmatch(str(param.get(key) or "")):
-                return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE
+                ), None
 
-        ret_val, entity_id = self._validate_integer(action_result, param.get("entity_id"), "entity_id")
+        ret_val, entity_id = self._validate_integer(
+            action_result, param.get("entity_id"), "entity_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
@@ -3340,7 +3914,9 @@ class ThreatstreamConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3351,14 +3927,22 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
             associations = self._paginator(
-                ENDPOINT_FETCH_ENTITIES.format(entity_type=entity_type, id=entity_id, associated_entity_type=associated_entity_type),
+                ENDPOINT_FETCH_ENTITIES.format(
+                    entity_type=entity_type,
+                    id=entity_id,
+                    associated_entity_type=associated_entity_type,
+                ),
                 action_result,
                 payload=payload,
                 limit=limit,
             )
         else:
             associations = self._paginator(
-                ENDPOINT_FETCH_ENTITIES.format(entity_type=entity_type, id=entity_id, associated_entity_type=associated_entity_type),
+                ENDPOINT_FETCH_ENTITIES.format(
+                    entity_type=entity_type,
+                    id=entity_id,
+                    associated_entity_type=associated_entity_type,
+                ),
                 action_result,
                 payload=payload,
                 limit=limit,
@@ -3399,7 +3983,9 @@ class ThreatstreamConnector(BaseConnector):
         remote_ids = param.get("remote_ids")
 
         if not local_ids and not remote_ids:
-            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_MISSING_LOCAL_REMOTE_ID)
+            return action_result.set_status(
+                phantom.APP_ERROR, THREATSTREAM_ERR_MISSING_LOCAL_REMOTE_ID
+            )
 
         if local_ids:
             local_ids = self._create_intelligence(action_result, local_ids)
@@ -3420,14 +4006,20 @@ class ThreatstreamConnector(BaseConnector):
                 data.update({"ids": remote_ids})
                 ret_val, resp_json = self._make_rest_call(
                     action_result,
-                    endpoint.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type=ass_entity_type),
+                    endpoint.format(
+                        entity_type=entity_type,
+                        entity_id=entity_id,
+                        associated_entity_type=ass_entity_type,
+                    ),
                     payload,
                     data=data,
                     method="post",
                 )
 
                 if phantom.is_fail(ret_val) and "Status Code: 405" in action_result.get_message():
-                    return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE
+                    )
 
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
@@ -3445,14 +4037,20 @@ class ThreatstreamConnector(BaseConnector):
 
                 ret_val, resp_json = self._make_rest_call(
                     action_result,
-                    endpoint.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type=ass_entity_type),
+                    endpoint.format(
+                        entity_type=entity_type,
+                        entity_id=entity_id,
+                        associated_entity_type=ass_entity_type,
+                    ),
                     payload,
                     data=intel_data,
                     method="post",
                 )
 
                 if phantom.is_fail(ret_val) and "Status Code: 405" in action_result.get_message():
-                    return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE
+                    )
 
                 if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                     intel_data = dict()
@@ -3461,17 +4059,30 @@ class ThreatstreamConnector(BaseConnector):
 
                         ret_val, resp_json = self._make_rest_call(
                             action_result,
-                            endpoint.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type=ass_entity_type),
+                            endpoint.format(
+                                entity_type=entity_type,
+                                entity_id=entity_id,
+                                associated_entity_type=ass_entity_type,
+                            ),
                             payload,
                             data=intel_data,
                             method="post",
                         )
 
-                        if phantom.is_fail(ret_val) and "Status Code: 405" in action_result.get_message():
-                            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE)
+                        if (
+                            phantom.is_fail(ret_val)
+                            and "Status Code: 405" in action_result.get_message()
+                        ):
+                            return action_result.set_status(
+                                phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE
+                            )
 
                         if phantom.is_fail(ret_val):
-                            self.debug_print(THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_ids)))
+                            self.debug_print(
+                                THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                    ", ".join(local_ids)
+                                )
+                            )
                         del intel_data["local_ids"]
                         if resp_json and resp_json.get("local_ids"):
                             intel_ids_list.extend(resp_json.get("local_ids"))
@@ -3481,14 +4092,23 @@ class ThreatstreamConnector(BaseConnector):
                         payload["remote_api"] = "true"
                         ret_val, resp_json = self._make_rest_call(
                             action_result,
-                            endpoint.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type=ass_entity_type),
+                            endpoint.format(
+                                entity_type=entity_type,
+                                entity_id=entity_id,
+                                associated_entity_type=ass_entity_type,
+                            ),
                             payload,
                             data=intel_data,
                             method="post",
                         )
 
-                        if phantom.is_fail(ret_val) and "Status Code: 405" in action_result.get_message():
-                            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE)
+                        if (
+                            phantom.is_fail(ret_val)
+                            and "Status Code: 405" in action_result.get_message()
+                        ):
+                            return action_result.set_status(
+                                phantom.APP_ERROR, THREATSTREAM_ERR_API_INVALID_VALUE
+                            )
 
                         if phantom.is_fail(ret_val):
                             return action_result.get_status()
@@ -3521,7 +4141,8 @@ class ThreatstreamConnector(BaseConnector):
 
         if message == "None of the entities got modified, please provide valid entities":
             return action_result.set_status(
-                phantom.APP_SUCCESS, f"{message}. Please check for the non-modified ids as they would be already associated or invalid"
+                phantom.APP_SUCCESS,
+                f"{message}. Please check for the non-modified ids as they would be already associated or invalid",
             )
         elif message:
             succ_msg = (
@@ -3530,7 +4151,9 @@ class ThreatstreamConnector(BaseConnector):
             )
             return action_result.set_status(phantom.APP_SUCCESS, succ_msg)
         else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully updated associations")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Successfully updated associations"
+            )
 
     def _handle_add_association(self, param):
         self._save_action_handler_progress()
@@ -3551,7 +4174,10 @@ class ThreatstreamConnector(BaseConnector):
                 fields = ast.literal_eval(param["fields"])
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_JSON_WITH_PARAM.format(error_message))
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    THREATSTREAM_ERR_INVALID_JSON_WITH_PARAM.format(error_message),
+                )
                 return None
 
             if not isinstance(fields, dict):
@@ -3582,7 +4208,10 @@ class ThreatstreamConnector(BaseConnector):
             for list_value in validation_list:
                 fields_value = fields.get(list_value, "")
                 if fields_value and not isinstance(fields_value, list):
-                    action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_FIELD_PARAM_VALUE.format(fields_value))
+                    action_result.set_status(
+                        phantom.APP_ERROR,
+                        THREATSTREAM_ERR_INVALID_FIELD_PARAM_VALUE.format(fields_value),
+                    )
                     return None
 
                 if fields_value and self.get_action_identifier() == self.ACTION_UPDATE_RULE:
@@ -3608,7 +4237,9 @@ class ThreatstreamConnector(BaseConnector):
 
                         fields[list_value] = existing_value
                     except Exception as e:
-                        action_result.set_status(phantom.APP_ERROR, self._get_error_message_from_exception(e))
+                        action_result.set_status(
+                            phantom.APP_ERROR, self._get_error_message_from_exception(e)
+                        )
                         return None
 
             data.update(fields)
@@ -3631,16 +4262,22 @@ class ThreatstreamConnector(BaseConnector):
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload)
+            ret_val, resp_json = self._make_rest_call(
+                action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload)
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload
+                )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
@@ -3662,7 +4299,9 @@ class ThreatstreamConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, error_message)
 
         if not isinstance(keywords, list):
-            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_KEYWORDS_PARAM)
+            return action_result.set_status(
+                phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_KEYWORDS_PARAM
+            )
 
         data = {
             "name": param["name"],
@@ -3685,7 +4324,9 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance or create_on_cloud:
             payload["remote_api"] = "true"
 
-        ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_RULE, payload, data=data, method="post")
+        ret_val, resp_json = self._make_rest_call(
+            action_result, ENDPOINT_RULE, payload, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -3712,7 +4353,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, rule_id = self._validate_integer(action_result, param["rule_id"], THREATSTREAM_RULE_ID)
+        ret_val, rule_id = self._validate_integer(
+            action_result, param["rule_id"], THREATSTREAM_RULE_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3726,16 +4369,28 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_SINGLE_RULE.format(rule_id=rule_id),
+                payload,
+                data=data,
+                method="patch",
             )
         else:
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_SINGLE_RULE.format(rule_id=rule_id),
+                payload,
+                data=data,
+                method="patch",
             )
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload, data=data, method="patch"
+                    action_result,
+                    ENDPOINT_SINGLE_RULE.format(rule_id=rule_id),
+                    payload,
+                    data=data,
+                    method="patch",
                 )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -3757,7 +4412,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3781,7 +4438,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, rule_id = self._validate_integer(action_result, param["rule_id"], THREATSTREAM_RULE_ID)
+        ret_val, rule_id = self._validate_integer(
+            action_result, param["rule_id"], THREATSTREAM_RULE_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3789,13 +4448,28 @@ class ThreatstreamConnector(BaseConnector):
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload, method="delete")
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_SINGLE_RULE.format(rule_id=rule_id),
+                payload,
+                method="delete",
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload, method="delete")
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_SINGLE_RULE.format(rule_id=rule_id),
+                payload,
+                method="delete",
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_RULE.format(rule_id=rule_id), payload, method="delete")
+                ret_val, resp_json = self._make_rest_call(
+                    action_result,
+                    ENDPOINT_SINGLE_RULE.format(rule_id=rule_id),
+                    payload,
+                    method="delete",
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -3808,7 +4482,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3830,7 +4506,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, actor_id = self._validate_integer(action_result, param["actor_id"], THREATSTREAM_ACTOR_ID)
+        ret_val, actor_id = self._validate_integer(
+            action_result, param["actor_id"], THREATSTREAM_ACTOR_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3838,14 +4516,27 @@ class ThreatstreamConnector(BaseConnector):
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id), payload, method="delete")
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id),
+                payload,
+                method="delete",
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id), payload, method="delete")
+            ret_val, resp_json = self._make_rest_call(
+                action_result,
+                ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id),
+                payload,
+                method="delete",
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id), payload, method="delete"
+                    action_result,
+                    ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id),
+                    payload,
+                    method="delete",
                 )
 
         if phantom.is_fail(ret_val):
@@ -3859,7 +4550,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -3879,7 +4572,8 @@ class ThreatstreamConnector(BaseConnector):
             status = param.get("status")
             if status not in THREATSTREAM_STATUS:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("status", ", ".join(THREATSTREAM_STATUS))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format("status", ", ".join(THREATSTREAM_STATUS)),
                 )
 
             payload["status"] = status_map[status]
@@ -3887,12 +4581,19 @@ class ThreatstreamConnector(BaseConnector):
         if param.get("list_from_remote"):
             payload["remote_api"] = "true"
 
-        returned_imports = self._paginator(ENDPOINT_IMPORT, action_result, payload=payload, limit=limit)
+        returned_imports = self._paginator(
+            ENDPOINT_IMPORT, action_result, payload=payload, limit=limit
+        )
 
         if returned_imports is None:
             return action_result.get_status()
 
-        reversed_status_map = {"approved": "Approved", "done": "Ready To Review", "errors": "Errors", "deleted": "Rejected"}
+        reversed_status_map = {
+            "approved": "Approved",
+            "done": "Ready To Review",
+            "errors": "Errors",
+            "deleted": "Rejected",
+        }
 
         for imports in returned_imports:
             status = imports.get("status")
@@ -3910,12 +4611,24 @@ class ThreatstreamConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _validate_data(self, action_result, data):
-        validation_list = ["circles", "aliases", "campaigns", "incidents", "vulnerability", "signatures", "tags", "ttps", "victims"]
+        validation_list = [
+            "circles",
+            "aliases",
+            "campaigns",
+            "incidents",
+            "vulnerability",
+            "signatures",
+            "tags",
+            "ttps",
+            "victims",
+        ]
 
         for list_value in validation_list:
             fields_value = data.get(list_value, "")
             if fields_value and not isinstance(fields_value, list):
-                action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_FIELD_PARAM_VALUE.format(list_value))
+                action_result.set_status(
+                    phantom.APP_ERROR, THREATSTREAM_ERR_INVALID_FIELD_PARAM_VALUE.format(list_value)
+                )
                 return None
         return data
 
@@ -3924,17 +4637,30 @@ class ThreatstreamConnector(BaseConnector):
             _, _, file_info = phrules.vault_info(vault_id=attachment)
             file_info = next(iter(file_info))
         except IndexError:
-            return action_result.set_status(phantom.APP_ERROR, "Vault file could not be found with supplied Vault ID"), resp_json
+            return action_result.set_status(
+                phantom.APP_ERROR, "Vault file could not be found with supplied Vault ID"
+            ), resp_json
         except Exception as e:
             return (
-                action_result.set_status(phantom.APP_ERROR, f"Vault ID not valid: {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Vault ID not valid: {self._get_error_message_from_exception(e)}",
+                ),
                 resp_json,
             )
 
         use_json = False
         file_data = dict()
-        files = {"attachment": (file_info.get("name"), open(file_info.get("path"), "rb"), "application/octet-stream")}
-        file_data.update({"filename": file_info.get("name"), "title": file_info.get("name"), "r_type": "A"})
+        files = {
+            "attachment": (
+                file_info.get("name"),
+                open(file_info.get("path"), "rb"),
+                "application/octet-stream",
+            )
+        }
+        file_data.update(
+            {"filename": file_info.get("name"), "title": file_info.get("name"), "r_type": "A"}
+        )
 
         ret_val, response = self._make_rest_call(
             action_result,
@@ -3963,9 +4689,13 @@ class ThreatstreamConnector(BaseConnector):
 
         resp_json.update({"attachments": response})
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Attachment created successfully"), resp_json
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Attachment created successfully"
+        ), resp_json
 
-    def _add_threat_bulletin_sessions(self, action_result, import_sessions, threat_bulletin_id, payload, resp_json):
+    def _add_threat_bulletin_sessions(
+        self, action_result, import_sessions, threat_bulletin_id, payload, resp_json
+    ):
         payload.update({"ids": import_sessions, "operation": "add"})
         ret_val, response = self._make_rest_call(
             action_result,
@@ -3993,23 +4723,38 @@ class ThreatstreamConnector(BaseConnector):
         else:
             resp_json.update({"import_sessions": import_sessions})
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Import sessions attached successfully"), resp_json
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Import sessions attached successfully"
+        ), resp_json
 
-    def _add_threat_bulletin_attachment(self, action_result, attachments, threat_bulletin_id, payload, resp_json):
+    def _add_threat_bulletin_attachment(
+        self, action_result, attachments, threat_bulletin_id, payload, resp_json
+    ):
         try:
             _, _, file_info = phrules.vault_info(vault_id=attachments)
             file_info = next(iter(file_info))
         except IndexError:
-            return action_result.set_status(phantom.APP_ERROR, "Vault file could not be found with supplied Vault ID"), resp_json
+            return action_result.set_status(
+                phantom.APP_ERROR, "Vault file could not be found with supplied Vault ID"
+            ), resp_json
         except Exception as e:
             return (
-                action_result.set_status(phantom.APP_ERROR, f"Vault ID not valid: {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Vault ID not valid: {self._get_error_message_from_exception(e)}",
+                ),
                 resp_json,
             )
 
         use_json = False
         file_data = dict()
-        files = {"attachment": (file_info.get("name"), open(file_info.get("path"), "rb"), "application/octet-stream")}
+        files = {
+            "attachment": (
+                file_info.get("name"),
+                open(file_info.get("path"), "rb"),
+                "application/octet-stream",
+            )
+        }
         file_data.update({"filename": file_info.get("name")})
 
         ret_val, response = self._make_rest_call(
@@ -4039,7 +4784,9 @@ class ThreatstreamConnector(BaseConnector):
 
         resp_json.update({"attachments": response})
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Attachment attached successfully"), resp_json
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Attachment attached successfully"
+        ), resp_json
 
     def add_comment(self, action_result, comment, entity_type, entity_id, payload):
         ret_val, response = self._make_rest_call(
@@ -4065,9 +4812,13 @@ class ThreatstreamConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Comments added successfully"), response
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Comments added successfully"
+        ), response
 
-    def _get_request_threat_model(self, action_result, payload=None, entity_type=None, entity_id=None):
+    def _get_request_threat_model(
+        self, action_result, payload=None, entity_type=None, entity_id=None
+    ):
         if payload and payload.get("remote_api") is not None:
             del payload["remote_api"]
 
@@ -4077,20 +4828,32 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_GET_SINGLE_THREAT_MODEL.format(entity_type=entity_type, entity_id=entity_id), payload
+                action_result,
+                ENDPOINT_GET_SINGLE_THREAT_MODEL.format(
+                    entity_type=entity_type, entity_id=entity_id
+                ),
+                payload,
             )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
         else:
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_GET_SINGLE_THREAT_MODEL.format(entity_type=entity_type, entity_id=entity_id), payload
+                action_result,
+                ENDPOINT_GET_SINGLE_THREAT_MODEL.format(
+                    entity_type=entity_type, entity_id=entity_id
+                ),
+                payload,
             )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_GET_SINGLE_THREAT_MODEL.format(entity_type=entity_type, entity_id=entity_id), payload
+                    action_result,
+                    ENDPOINT_GET_SINGLE_THREAT_MODEL.format(
+                        entity_type=entity_type, entity_id=entity_id
+                    ),
+                    payload,
                 )
 
             if phantom.is_fail(ret_val):
@@ -4101,7 +4864,9 @@ class ThreatstreamConnector(BaseConnector):
         return phantom.APP_SUCCESS, resp_json
 
     def _create_and_get_threat_model(self, action_result, endpoint, payload, data, entity_type):
-        ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="post")
+        ret_val, resp_json = self._make_rest_call(
+            action_result, endpoint, payload, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), "", ""
@@ -4109,7 +4874,9 @@ class ThreatstreamConnector(BaseConnector):
         entity_id = resp_json.get("id")
 
         # get call to display result in data
-        ret_val, resp_json = self._get_request_threat_model(action_result, payload, entity_type, entity_id)
+        ret_val, resp_json = self._get_request_threat_model(
+            action_result, payload, entity_type, entity_id
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status(), "", ""
 
@@ -4118,7 +4885,11 @@ class ThreatstreamConnector(BaseConnector):
     def _create_threat_model(self, action_result, param, endpoint, entity_type):
         create_on_cloud = param.get("create_on_cloud", False)
 
-        data = {"name": param["name"], "is_public": param.get("is_public", False), "publication_status": "new"}
+        data = {
+            "name": param["name"],
+            "is_public": param.get("is_public", False),
+            "publication_status": "new",
+        }
 
         data_dict = self._build_data(param, data, action_result)
         if data_dict is None:
@@ -4143,7 +4914,9 @@ class ThreatstreamConnector(BaseConnector):
                 data.update({"intelligence": cloud_intelligence})
             payload["remote_api"] = "true"
 
-            ret_val, resp_json, entity_id = self._create_and_get_threat_model(action_result, endpoint, payload, data, entity_type)
+            ret_val, resp_json, entity_id = self._create_and_get_threat_model(
+                action_result, endpoint, payload, data, entity_type
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
@@ -4155,12 +4928,15 @@ class ThreatstreamConnector(BaseConnector):
         elif create_on_cloud:
             payload["remote_api"] = "true"
 
-            ret_val, resp_json, entity_id = self._create_and_get_threat_model(action_result, endpoint, payload, data, entity_type)
+            ret_val, resp_json, entity_id = self._create_and_get_threat_model(
+                action_result, endpoint, payload, data, entity_type
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             if not entity_id:
                 return action_result.set_status(
-                    phantom.APP_ERROR, f"Error while fetching the {entity_type} ID of the created {entity_type} on the cloud"
+                    phantom.APP_ERROR,
+                    f"Error while fetching the {entity_type} ID of the created {entity_type} on the cloud",
                 )
 
             output_message = THREATSTREAM_SUCCESS_THREATMODEL_MESSAGE.format(entity_type, entity_id)
@@ -4169,7 +4945,11 @@ class ThreatstreamConnector(BaseConnector):
                 intel_data = {"ids": cloud_intelligence}
                 ret_val, response = self._make_rest_call(
                     action_result,
-                    ENDPOINT_ADD_ASSOCIATION.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type="intelligence"),
+                    ENDPOINT_ADD_ASSOCIATION.format(
+                        entity_type=entity_type,
+                        entity_id=entity_id,
+                        associated_entity_type="intelligence",
+                    ),
                     payload,
                     data=intel_data,
                     method="post",
@@ -4180,12 +4960,17 @@ class ThreatstreamConnector(BaseConnector):
                     if output_message:
                         output_message = "{}. {}. Details: {}".format(
                             output_message,
-                            THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                            THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                ", ".join(cloud_intelligence)
+                            ),
                             action_result.get_message(),
                         )
                     else:
                         output_message = "{}. Details: {}".format(
-                            THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)), action_result.get_message()
+                            THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                ", ".join(cloud_intelligence)
+                            ),
+                            action_result.get_message(),
                         )
 
                 if response and response.get("ids"):
@@ -4196,7 +4981,11 @@ class ThreatstreamConnector(BaseConnector):
                 intel_data = {"local_ids": local_intelligence}
                 ret_val, response = self._make_rest_call(
                     action_result,
-                    ENDPOINT_ADD_ASSOCIATION.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type="intelligence"),
+                    ENDPOINT_ADD_ASSOCIATION.format(
+                        entity_type=entity_type,
+                        entity_id=entity_id,
+                        associated_entity_type="intelligence",
+                    ),
                     payload,
                     data=intel_data,
                     method="post",
@@ -4207,24 +4996,32 @@ class ThreatstreamConnector(BaseConnector):
                     if output_message:
                         output_message = "{}. {}. Details: {}".format(
                             output_message,
-                            THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence)),
+                            THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                ", ".join(local_intelligence)
+                            ),
                             action_result.get_message(),
                         )
                     else:
                         output_message = "{}. Details: {}".format(
-                            THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(local_intelligence)), action_result.get_message()
+                            THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                ", ".join(local_intelligence)
+                            ),
+                            action_result.get_message(),
                         )
 
                 if response and response.get("local_ids"):
                     intelligence.extend(response.get("local_ids"))
 
         else:
-            ret_val, resp_json, entity_id = self._create_and_get_threat_model(action_result, endpoint, payload, data, entity_type)
+            ret_val, resp_json, entity_id = self._create_and_get_threat_model(
+                action_result, endpoint, payload, data, entity_type
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             if not entity_id:
                 return action_result.set_status(
-                    phantom.APP_ERROR, f"Error while fetching the {entity_type} ID of the created {entity_type} on the on-prem"
+                    phantom.APP_ERROR,
+                    f"Error while fetching the {entity_type} ID of the created {entity_type} on the on-prem",
                 )
 
             output_message = THREATSTREAM_SUCCESS_THREATMODEL_MESSAGE.format(entity_type, entity_id)
@@ -4239,7 +5036,11 @@ class ThreatstreamConnector(BaseConnector):
             if intel_data:
                 ret_val, response = self._make_rest_call(
                     action_result,
-                    ENDPOINT_ADD_ASSOCIATION.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type="intelligence"),
+                    ENDPOINT_ADD_ASSOCIATION.format(
+                        entity_type=entity_type,
+                        entity_id=entity_id,
+                        associated_entity_type="intelligence",
+                    ),
                     payload,
                     data=intel_data,
                     method="post",
@@ -4270,7 +5071,9 @@ class ThreatstreamConnector(BaseConnector):
 
             resp_json["intelligence"] = intel_list
 
-            message = "{} created successfully. Associated intelligence : {}".format(entity_type.capitalize(), ", ".join(msg_intel))
+            message = "{} created successfully. Associated intelligence : {}".format(
+                entity_type.capitalize(), ", ".join(msg_intel)
+            )
 
         elif (local_intelligence or cloud_intelligence) and not intelligence:
             message = f"{entity_type.capitalize()} created successfully. {THREATSTREAM_ERR_INVALID_INTELLIGENCE}"
@@ -4278,13 +5081,17 @@ class ThreatstreamConnector(BaseConnector):
             message = f"{entity_type.capitalize()} created successfully"
 
         if attachment:
-            ret_val, resp_json = self.add_attachment(action_result, attachment, entity_type, entity_id, payload, resp_json)
+            ret_val, resp_json = self.add_attachment(
+                action_result, attachment, entity_type, entity_id, payload, resp_json
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 output_message = f"{output_message}. Error while adding attachments. Details: {action_result.get_message()}"
 
         if comment:
-            ret_val, resp_json_comment = self.add_comment(action_result, comment.encode("utf-8"), entity_type, entity_id, payload)
+            ret_val, resp_json_comment = self.add_comment(
+                action_result, comment.encode("utf-8"), entity_type, entity_id, payload
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 output_message = f"{output_message}. Error while adding comments. Details: {action_result.get_message()}"
@@ -4306,7 +5113,10 @@ class ThreatstreamConnector(BaseConnector):
             and not param.get("attachment")
             and not param.get("comment")
         ):
-            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_THREAT_MODEL.format(entity_type))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_THREAT_MODEL.format(entity_type),
+            )
 
         data = {}
         intel_ids_list = list()
@@ -4334,7 +5144,9 @@ class ThreatstreamConnector(BaseConnector):
             if cloud_intelligence:
                 data.update({"intelligence": cloud_intelligence})
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="patch")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, data=data, method="patch"
+            )
         else:
             if local_intelligence or cloud_intelligence:
                 intel_data = dict()
@@ -4346,7 +5158,11 @@ class ThreatstreamConnector(BaseConnector):
 
                 ret_val, resp_json = self._make_rest_call(
                     action_result,
-                    ENDPOINT_ADD_ASSOCIATION.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type="intelligence"),
+                    ENDPOINT_ADD_ASSOCIATION.format(
+                        entity_type=entity_type,
+                        entity_id=entity_id,
+                        associated_entity_type="intelligence",
+                    ),
                     payload,
                     data=intel_data,
                     method="post",
@@ -4359,7 +5175,11 @@ class ThreatstreamConnector(BaseConnector):
 
                         ret_val, resp_json = self._make_rest_call(
                             action_result,
-                            ENDPOINT_ADD_ASSOCIATION.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type="intelligence"),
+                            ENDPOINT_ADD_ASSOCIATION.format(
+                                entity_type=entity_type,
+                                entity_id=entity_id,
+                                associated_entity_type="intelligence",
+                            ),
                             payload,
                             data=intel_data,
                             method="post",
@@ -4370,12 +5190,16 @@ class ThreatstreamConnector(BaseConnector):
                             if output_message:
                                 output_message = "{}. {}. Details: {}".format(
                                     output_message,
-                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
                             else:
                                 output_message = "{}. Details: {}".format(
-                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_LOCAL_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
 
@@ -4388,7 +5212,11 @@ class ThreatstreamConnector(BaseConnector):
                         payload["remote_api"] = "true"
                         ret_val, resp_json = self._make_rest_call(
                             action_result,
-                            ENDPOINT_ADD_ASSOCIATION.format(entity_type=entity_type, entity_id=entity_id, associated_entity_type="intelligence"),
+                            ENDPOINT_ADD_ASSOCIATION.format(
+                                entity_type=entity_type,
+                                entity_id=entity_id,
+                                associated_entity_type="intelligence",
+                            ),
                             payload,
                             data=intel_data,
                             method="post",
@@ -4399,12 +5227,16 @@ class ThreatstreamConnector(BaseConnector):
                             if output_message:
                                 output_message = "{}. {}. Details: {}".format(
                                     output_message,
-                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
                             else:
                                 output_message = "{}. Details: {}".format(
-                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(", ".join(cloud_intelligence)),
+                                    THREATSTREAM_ERR_INVALID_REMOTE_INTELLIGENCE.format(
+                                        ", ".join(cloud_intelligence)
+                                    ),
                                     action_result.get_message(),
                                 )
 
@@ -4437,11 +5269,15 @@ class ThreatstreamConnector(BaseConnector):
                 intel_ids_list.extend(associated_intelligence)
 
             # Update the threat model in all cases with data or with empty data to get the latest intelligence values associated with it
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="patch")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, data=data, method="patch"
+            )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="patch")
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, endpoint, payload, data=data, method="patch"
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -4459,31 +5295,43 @@ class ThreatstreamConnector(BaseConnector):
             resp_json["intelligence"] = intel_list
 
         # get call to display information in data
-        ret_val, resp_json = self._get_request_threat_model(action_result, payload, entity_type, entity_id)
+        ret_val, resp_json = self._get_request_threat_model(
+            action_result, payload, entity_type, entity_id
+        )
         if phantom.is_fail(ret_val):
             is_error = True
             if output_message:
                 output_message = f"{output_message}. Error while getting threat model. Details: {action_result.get_message()}"
             else:
-                output_message = f"Error while getting threat model. Details: {action_result.get_message()}"
+                output_message = (
+                    f"Error while getting threat model. Details: {action_result.get_message()}"
+                )
 
         if attachment:
-            ret_val, resp_json = self.add_attachment(action_result, attachment, entity_type, entity_id, payload, resp_json)
+            ret_val, resp_json = self.add_attachment(
+                action_result, attachment, entity_type, entity_id, payload, resp_json
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 if output_message:
                     output_message = f"{output_message}. Error while adding attachments. Details: {action_result.get_message()}"
                 else:
-                    output_message = f"Error while adding attachments. Details: {action_result.get_message()}"
+                    output_message = (
+                        f"Error while adding attachments. Details: {action_result.get_message()}"
+                    )
 
         if comment:
-            ret_val, response = self.add_comment(action_result, comment, entity_type, entity_id, payload)
+            ret_val, response = self.add_comment(
+                action_result, comment, entity_type, entity_id, payload
+            )
             if phantom.is_fail(ret_val):
                 is_error = True
                 if output_message:
                     output_message = f"{output_message}. Error while adding comments. Details: {action_result.get_message()}"
                 else:
-                    output_message = f"Error while adding comments. Details: {action_result.get_message()}"
+                    output_message = (
+                        f"Error while adding comments. Details: {action_result.get_message()}"
+                    )
             else:
                 resp_json.update({"comments": response})
 
@@ -4493,9 +5341,13 @@ class ThreatstreamConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, output_message)
 
         if message:
-            return action_result.set_status(phantom.APP_SUCCESS, f"Successfully updated {entity_type}. {message}")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully updated {entity_type}. {message}"
+            )
         else:
-            return action_result.set_status(phantom.APP_SUCCESS, f"Successfully updated {entity_type}")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully updated {entity_type}"
+            )
 
     def _handle_create_vulnerability(self, param):
         self._save_action_handler_progress()
@@ -4510,12 +5362,18 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, vulnerability_id = self._validate_integer(action_result, param["id"], THREATSTREAM_ID)
+        ret_val, vulnerability_id = self._validate_integer(
+            action_result, param["id"], THREATSTREAM_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         self._update_threat_model(
-            action_result, param, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), "vulnerability", vulnerability_id
+            action_result,
+            param,
+            ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+            "vulnerability",
+            vulnerability_id,
         )
         return action_result.get_status()
 
@@ -4524,7 +5382,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, vulnerability_id = self._validate_integer(action_result, param["vulnerability_id"], THREATSTREAM_VULNERABILITY_ID)
+        ret_val, vulnerability_id = self._validate_integer(
+            action_result, param["vulnerability_id"], THREATSTREAM_VULNERABILITY_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -4533,17 +5393,26 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), payload, method="delete"
+                action_result,
+                ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+                payload,
+                method="delete",
             )
         else:
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), payload, method="delete"
+                action_result,
+                ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+                payload,
+                method="delete",
             )
 
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
                 ret_val, resp_json = self._make_rest_call(
-                    action_result, ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id), payload, method="delete"
+                    action_result,
+                    ENDPOINT_SINGLE_VULNERABILITY.format(vul_id=vulnerability_id),
+                    payload,
+                    method="delete",
                 )
 
         if phantom.is_fail(ret_val):
@@ -4569,7 +5438,9 @@ class ThreatstreamConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        self._update_threat_model(action_result, param, ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id), "actor", actor_id)
+        self._update_threat_model(
+            action_result, param, ENDPOINT_SINGLE_ACTOR.format(actor_id=actor_id), "actor", actor_id
+        )
         return action_result.get_status()
 
     def _handle_update_observable(self, param):
@@ -4585,7 +5456,9 @@ class ThreatstreamConnector(BaseConnector):
         status = param.get("status")
         tlp = param.get("tlp")
         severity = param.get("severity")
-        ret_val, confidence = self._validate_integer(action_result, param.get("confidence"), THREATSTREAM_CONFIDENCE, allow_zero=True)
+        ret_val, confidence = self._validate_integer(
+            action_result, param.get("confidence"), THREATSTREAM_CONFIDENCE, allow_zero=True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         expiration_date = param.get("expiration_date")
@@ -4606,13 +5479,24 @@ class ThreatstreamConnector(BaseConnector):
 
             if not isinstance(fields, dict):
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Error building fields dictionary. Please ensure that provided input is in valid JSON dictionary format"
+                    phantom.APP_ERROR,
+                    "Error building fields dictionary. Please ensure that provided input is in valid JSON dictionary format",
                 )
 
             data.update(fields)
 
-        if not (itype or status or tlp or severity or (confidence == 0 or confidence) or expiration_date or fields):
-            return action_result.set_status(phantom.APP_ERROR, THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_OBSERVABLE)
+        if not (
+            itype
+            or status
+            or tlp
+            or severity
+            or (confidence == 0 or confidence)
+            or expiration_date
+            or fields
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR, THREATSTREAM_ERR_MISSING_PARAMS_UPDATE_OBSERVABLE
+            )
 
         if itype:
             data.update({"itype": itype})
@@ -4626,7 +5510,10 @@ class ThreatstreamConnector(BaseConnector):
         if severity:
             if severity not in THREATSTREAM_SEVERITY:
                 return action_result.set_status(
-                    phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("severity", ", ".join(THREATSTREAM_SEVERITY))
+                    phantom.APP_ERROR,
+                    THREATSTREAM_INVALID_SELECTION.format(
+                        "severity", ", ".join(THREATSTREAM_SEVERITY)
+                    ),
                 )
             data.update({"severity": severity})
 
@@ -4634,19 +5521,29 @@ class ThreatstreamConnector(BaseConnector):
             data.update({"confidence": confidence})
 
         if expiration_date:
-            ret_val = self._validate_expiration_date(action_result, expiration_date, "expiration_date")
+            ret_val = self._validate_expiration_date(
+                action_result, expiration_date, "expiration_date"
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             data.update({"expiration_ts": expiration_date})
 
         ret_val, resp_json = self._make_rest_call(
-            action_result, ENDPOINT_UPDATE_OBSERVABLE.format(id=observable_id), payload, data=data, method="patch"
+            action_result,
+            ENDPOINT_UPDATE_OBSERVABLE.format(id=observable_id),
+            payload,
+            data=data,
+            method="patch",
         )
 
         if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
             payload["remote_api"] = "true"
             ret_val, resp_json = self._make_rest_call(
-                action_result, ENDPOINT_UPDATE_OBSERVABLE.format(id=observable_id), payload, data=data, method="patch"
+                action_result,
+                ENDPOINT_UPDATE_OBSERVABLE.format(id=observable_id),
+                payload,
+                data=data,
+                method="patch",
             )
 
         if phantom.is_fail(ret_val):
@@ -4666,7 +5563,8 @@ class ThreatstreamConnector(BaseConnector):
 
         if priority not in THREATSTREAM_PRIORITY:
             return action_result.set_status(
-                phantom.APP_ERROR, THREATSTREAM_INVALID_SELECTION.format("priority", ", ".join(THREATSTREAM_PRIORITY))
+                phantom.APP_ERROR,
+                THREATSTREAM_INVALID_SELECTION.format("priority", ", ".join(THREATSTREAM_PRIORITY)),
             )
 
         create_on_cloud = param.get("create_on_cloud", False)
@@ -4686,7 +5584,9 @@ class ThreatstreamConnector(BaseConnector):
         if self._is_cloud_instance or create_on_cloud:
             payload["remote_api"] = "true"
 
-        ret_val, resp_json = self._make_rest_call(action_result, ENDPOINT_INVESTIGATION, payload, data=data, method="post")
+        ret_val, resp_json = self._make_rest_call(
+            action_result, ENDPOINT_INVESTIGATION, payload, data=data, method="post"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -4701,13 +5601,17 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit", 1000), THREATSTREAM_LIMIT)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit", 1000), THREATSTREAM_LIMIT
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         payload = self._generate_payload()
 
-        investigations = self._paginator(ENDPOINT_INVESTIGATION, action_result, limit=limit, payload=payload)
+        investigations = self._paginator(
+            ENDPOINT_INVESTIGATION, action_result, limit=limit, payload=payload
+        )
         if investigations is None:
             return action_result.get_status()
 
@@ -4725,21 +5629,29 @@ class ThreatstreamConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         payload = self._generate_payload()
 
-        ret_val, investigation_id = self._validate_integer(action_result, param["investigation_id"], THREATSTREAM_INVESTIGATION_ID)
+        ret_val, investigation_id = self._validate_integer(
+            action_result, param["investigation_id"], THREATSTREAM_INVESTIGATION_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         endpoint = ENDPOINT_SINGLE_INVESTIGATION.format(investigation_id)
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, method="get")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, method="get"
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, method="get")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, method="get"
+            )
 
             # Retry with remote api
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, method="get")
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, endpoint, payload, method="get"
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -4752,7 +5664,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, investigation_id = self._validate_integer(action_result, param["investigation_id"], THREATSTREAM_INVESTIGATION_ID)
+        ret_val, investigation_id = self._validate_integer(
+            action_result, param["investigation_id"], THREATSTREAM_INVESTIGATION_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -4770,14 +5684,20 @@ class ThreatstreamConnector(BaseConnector):
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="patch")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, data=data, method="patch"
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="patch")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, data=data, method="patch"
+            )
 
             # Retry with remote api
             if phantom.is_fail(ret_val) and "Status Code: 404" in action_result.get_message():
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, data=data, method="patch")
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, endpoint, payload, data=data, method="patch"
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -4790,7 +5710,9 @@ class ThreatstreamConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, investigation_id = self._validate_integer(action_result, param["investigation_id"], THREATSTREAM_INVESTIGATION_ID)
+        ret_val, investigation_id = self._validate_integer(
+            action_result, param["investigation_id"], THREATSTREAM_INVESTIGATION_ID
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -4800,14 +5722,20 @@ class ThreatstreamConnector(BaseConnector):
 
         if self._is_cloud_instance:
             payload["remote_api"] = "true"
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, method="delete")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, method="delete"
+            )
         else:
-            ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, method="delete")
+            ret_val, resp_json = self._make_rest_call(
+                action_result, endpoint, payload, method="delete"
+            )
 
             # Retry with remote api
             if phantom.is_fail(ret_val):
                 payload["remote_api"] = "true"
-                ret_val, resp_json = self._make_rest_call(action_result, endpoint, payload, method="delete")
+                ret_val, resp_json = self._make_rest_call(
+                    action_result, endpoint, payload, method="delete"
+                )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
