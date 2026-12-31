@@ -129,7 +129,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
         status = connector._intel_details(result, exact_value="requested", limit=10)
 
         self.assertTrue(status)
-        self.assertEqual(result.data, [{"id": 1, "value": "requested"}])
+        assert (result.data) == ([{"id": 1, "value": "requested"}])
         payload = connector._paginator.call_args.kwargs["payload"]
         assert (payload["value"]) == ("requested")
         assert ("q") not in (payload)
@@ -153,7 +153,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
         status = connector._insight("indicator", "domain", result)
 
         self.assertTrue(status)
-        self.assertEqual(result.data, [{"value": "indicator", "insights": ["one"]}])
+        assert (result.data) == ([{"value": "indicator", "insights": ["one"]}])
 
     def test_untracked_container_match_is_rejected(self):
         connector = self.connector()
