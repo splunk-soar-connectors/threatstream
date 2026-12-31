@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 4.0.3 <br>
 Product Vendor: Anomali <br>
 Product Name: ThreatStream <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Integrates a variety of generic, reputation, and investigative actions from the Anomali ThreatStream threat intelligence platform
 
