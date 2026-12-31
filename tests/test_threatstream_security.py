@@ -132,7 +132,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
         self.assertEqual(result.data, [{"id": 1, "value": "requested"}])
         payload = connector._paginator.call_args.kwargs["payload"]
         assert (payload["value"]) == ("requested")
-        self.assertNotIn("q", payload)
+        assert ("q") not in (payload)
 
     def test_external_reference_failure_fails_action(self):
         connector = self.connector()
