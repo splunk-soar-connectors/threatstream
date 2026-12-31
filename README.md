@@ -1,7 +1,7 @@
 # ThreatStream
 
 Publisher: Splunk <br>
-Connector Version: 4.0.3 <br>
+Connector Version: 4.0.4 <br>
 Product Vendor: Anomali <br>
 Product Name: ThreatStream <br>
 Minimum Product Version: 7.0.0
