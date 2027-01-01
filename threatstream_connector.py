@@ -1,4 +1,4 @@
-# File: threatstream_connector.py
+# This source file is threatstream_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -537,8 +537,6 @@ class ThreatstreamConnector(BaseConnector):
         if phantom.is_fail(ret_val) or not resp_json["success"]:
             return action_result.get_status()
 
-        # action_result.add_data({'pdns': resp_json['results']})
-        # self._data_dict['pdns'] = resp_json['results']
         if action_result.get_data():
             action_result.get_data()[0].update({"pdns": resp_json["results"]})
         else:
@@ -2712,7 +2710,6 @@ class ThreatstreamConnector(BaseConnector):
             self.send_progress(
                 f"Processing incident and corresponding intelligence artifacts - {((i + 1) / len(incidents)) * 100} %"
             )
-            # self.send_progress("Processing containers and artifacts creation for the incident ID: {0}".format(incident.get("id")))
             # Handle the ingest_only_published_incidents scenario
             if config.get("ingest_only_published_incidents", False):
                 if incident.get("publication_status") != "published":
