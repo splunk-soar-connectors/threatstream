@@ -128,7 +128,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
 
         status = connector._intel_details(result, exact_value="requested", limit=10)
 
-        self.assertTrue(status)
+        assert status
         assert (result.data) == ([{"id": 1, "value": "requested"}])
         payload = connector._paginator.call_args.kwargs["payload"]
         assert (payload["value"]) == ("requested")
@@ -141,7 +141,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
 
         status = connector._external_references("indicator", result)
 
-        self.assertFalse(status)
+        assert not status
         assert (result.message) == ("Error retrieving external references")
 
     def test_enrichment_updates_existing_row_without_appending_none(self):
@@ -152,7 +152,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
 
         status = connector._insight("indicator", "domain", result)
 
-        self.assertTrue(status)
+        assert status
         assert (result.data) == ([{"value": "indicator", "insights": ["one"]}])
 
     def test_untracked_container_match_is_rejected(self):
@@ -168,7 +168,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
         ):
             status, container_id = connector._check_and_update_container_already_exists(12, "test")
 
-        self.assertFalse(status)
+        assert not status
         assert (container_id) is None
 
     def test_only_state_tracked_container_is_reused(self):
@@ -185,7 +185,7 @@ class ThreatstreamSecurityTests(unittest.TestCase):
         ):
             status, container_id = connector._check_and_update_container_already_exists(12, "test")
 
-        self.assertTrue(status)
+        assert status
         assert (container_id) == 99
 
 
